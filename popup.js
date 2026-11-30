@@ -282,7 +282,7 @@ async function loadSettings() {
     captureModeInput.value = settings.captureMode === "automatic" ? "automatic" : "manual";
     const savedInterval = (settings.captureIntervalSeconds ?? (Number(settings.captureIntervalMinutes) * 60)) || 60;
     captureIntervalInput.value = String(normalizeInterval(savedInterval)); updateCaptureModeState();
-    opacityInput.value = String(normalizeOpacity(settings.opacity)); opacityValue.textContent = Number(opacityInput.value).toFixed(2);
+    opacityInput.value = String(normalizeOpacity(settings.opacity)); opacityValue.textContent = Number(opacityInput.value).toFixed(2); updateOpacitySliderStyle(); updateOpacityPreview();
     answerPositionInput.value = settings.answerPosition === "bottom-left" ? "bottom-left" : "bottom-right";
     updateAnswerPositionState();
     winterVibeInput.checked = settings.winterVibe === true;
