@@ -155,7 +155,11 @@ apiHelpToggle.addEventListener("click", () => {
   if (!expanded) setTimeout(() => apiHelpToggle.classList.remove("open"), 500);
 });
 
-opacityInput.addEventListener("input", () => { opacityValue.textContent = Number(opacityInput.value).toFixed(2); scheduleSettingsSave(); });
+opacityInput.addEventListener("input", () => { opacityValue.textContent = Number(opacityInput.value).toFixed(2); updateOpacitySliderStyle(); updateOpacityPreview(); scheduleSettingsSave(); });
+rangeGlint.addEventListener("animationiteration", (event) => {
+  if (event.animationName === "range-glint-run") setRandomAnswerLetter();
+});
+setRandomAnswerLetter();
 instructionInput.addEventListener("input", () => { resizeInstructionInput(); scheduleSettingsSave(); });
 captureScopeToggle.addEventListener("click", () => {
   const expanded = captureScopeToggle.getAttribute("aria-expanded") === "true";
