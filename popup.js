@@ -14,6 +14,9 @@ const TRANSLATIONS = {
   }
 };
 Object.assign(TRANSLATIONS.uk, { apiHelpTitle: "Де отримати API-ключ?" });
+Object.assign(TRANSLATIONS.uk, { tagline: "Найшвидші відповіді — чесно!!!)" });
+Object.assign(TRANSLATIONS.ru, { tagline: "Самые быстрые ответы — честно!!!)" });
+Object.assign(TRANSLATIONS.en, { tagline: "The fastest answers — honestly!!!)" });
 Object.assign(TRANSLATIONS.ru, { apiHelpTitle: "Где получить API-ключ?" });
 Object.assign(TRANSLATIONS.en, { apiHelpTitle: "Where to get an API key?" });
 Object.assign(TRANSLATIONS.uk, { precisionMode: "Точність аналізу", fastPrecision: "Швидкий режим", precisionPrecision: "Точний режим" });
