@@ -49,8 +49,7 @@ Keep the selected folder in place because the browser loads the extension direct
 
 ## Install on Firefox or Zen Browser
 
-For a ready-made package, download `File for quick download FireFox.xpi` from the [Releases](https://github.com/ashleygraveslover/ExamPasser/releases) page. This file is already signed by Mozilla and can be installed directly in Firefox or Zen Browser. `ExamPasser-Firefox.zip` contains the unpacked source package for development.
-
+For a ready-made package, download `FireFox_signed.xpi` from the [Releases](https://github.com/ashleygraveslover/ExamPasser/releases) page. This file is already signed by Mozilla and can be installed directly in Firefox or Zen Browser.
 1. Open `about:addons`.
 2. Select the gear menu → **Install Add-on From File**.
 3. Choose `File for quick download FireFox.xpi`.
