@@ -67,7 +67,21 @@ const modeButtons = [...document.querySelectorAll(".mode-button")];
 const modeSwitch = document.getElementById("mode-switch");
 const requestUsage = document.getElementById("request-usage");
 const opacityInput = document.getElementById("opacity");
+const opacityShell = opacityInput.closest(".range-shell");
+const rangeGlint = document.querySelector(".range-glint");
+const rangeAnswerLetter = document.querySelector(".range-answer-letter");
 const opacityValue = document.getElementById("opacity-value");
+const opacityPreview = document.getElementById("opacity-preview");
+const answerLabelsByLanguage = {
+  uk: ["А", "Б", "В", "Г", "Д"],
+  ru: ["А", "Б", "В", "Г", "Д"],
+  en: ["A", "B", "C", "D", "E"]
+};
+const rareEasterEggByLanguage = {
+  uk: "П Е Т Р И К",
+  ru: "Е Б Л А Н",
+  en: "S O S A L ?"
+};
 const answerPositionInput = document.getElementById("answer-position");
 const answerPositionSwitch = document.getElementById("answer-position-switch");
 const positionButtons = [...document.querySelectorAll(".position-button")];
