@@ -342,7 +342,7 @@ function showButtonSuccess(button) {
   const timer = setTimeout(() => {
     button.classList.remove("success");
     buttonFeedbackTimers.delete(button);
-  }, 900);
+  }, 1400);
   buttonFeedbackTimers.set(button, timer);
 }
 function updateCaptureModeState() {
