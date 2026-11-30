@@ -40,6 +40,9 @@ Object.assign(TRANSLATIONS.en, { restoreDefaultInstruction: "Insert default inst
 Object.assign(TRANSLATIONS.uk, { requestUsage: "Запити сьогодні: {used} / 500 · залишилось: {remaining}" });
 Object.assign(TRANSLATIONS.ru, { requestUsage: "Запросы сегодня: {used} / 500 · осталось: {remaining}" });
 Object.assign(TRANSLATIONS.en, { requestUsage: "Requests today: {used} / 500 · remaining: {remaining}" });
+Object.assign(TRANSLATIONS.uk, { opacityPreview: "Приклад відповіді: Д, Б" });
+Object.assign(TRANSLATIONS.ru, { opacityPreview: "Пример ответа: Д, Б" });
+Object.assign(TRANSLATIONS.en, { opacityPreview: "Answer preview: D, B" });
 Object.assign(TRANSLATIONS.uk, { captureArea: "Область скриншота", fullViewport: "Вся видима вкладка", testOnly: "Лише область тесту" });
 Object.assign(TRANSLATIONS.ru, { captureArea: "Область скриншота", fullViewport: "Вся видимая вкладка", testOnly: "Только область теста" });
 Object.assign(TRANSLATIONS.en, { captureArea: "Screenshot area", fullViewport: "Entire visible tab", testOnly: "Test area only" });
