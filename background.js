@@ -129,7 +129,6 @@ async function analyzeActiveTab() {
       captureScope: "full",
       modelMode: "fast",
       precisionMode: "fast",
-      includeSelectionHint: false
     });
     console.warn(`ExamPasser: capture settings scope=${settings.captureScope}, mode=${settings.captureMode}`);
     const apiKey = typeof settings.apiKey === "string" ? settings.apiKey.trim() : "";
@@ -140,7 +139,6 @@ async function analyzeActiveTab() {
 
     const precisionMode = "precision";
     const imageFormat = precisionMode === "precision" ? "png" : "jpeg";
-    const selectionHint = settings.includeSelectionHint ? await getSelectionHint(tab.id) : "";
     const optionHint = await getOptionHint(tab.id);
     const selectionModeHint = await getSelectionModeHint(tab.id);
     const captureOptions = { format: imageFormat };
@@ -177,7 +175,6 @@ async function analyzeActiveTab() {
         mimeType: imageMimeType,
         model: GEMINI_MODEL,
         precisionMode: effectivePrecisionMode,
-        selectionHint,
         optionHint,
         selectionModeHint,
         structuredOutput: true,
@@ -191,7 +188,6 @@ async function analyzeActiveTab() {
         mimeType: imageMimeType,
         model: GEMINI_MODEL,
         precisionMode: effectivePrecisionMode,
-        selectionHint,
         optionHint,
         selectionModeHint,
         structuredOutput: false,
@@ -244,15 +240,6 @@ async function fingerprintImage(imageBase64) {
   const bytes = new TextEncoder().encode(imageBase64);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-async function getSelectionHint(tabId) {
-  try {
-    const response = await chrome.tabs.sendMessage(tabId, { type: "get-selection" });
-    return typeof response?.text === "string" ? response.text.trim().slice(0, 4000) : "";
-  } catch {
-    return "";
-  }
 }
 
 async function getOptionHint(tabId) {
@@ -345,7 +332,7 @@ function sendMessage(tabId, message) {
   return chrome.tabs.sendMessage(tabId, message).catch(() => undefined);
 }
 
-async function requestGemini({ apiKey, imageBase64, mimeType, model, precisionMode, selectionHint, optionHint, selectionModeHint, structuredOutput, systemInstruction }) {
+async function requestGemini({ apiKey, imageBase64, mimeType, model, precisionMode, optionHint, selectionModeHint, structuredOutput, systemInstruction }) {
   for (let attempt = 1; attempt <= MAX_GEMINI_ATTEMPTS; attempt += 1) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -369,7 +356,6 @@ async function requestGemini({ apiKey, imageBase64, mimeType, model, precisionMo
               parts: [
                 ...(optionHint ? [{ text: `Варіанти, зчитані зі сторінки та пронумеровані зверху вниз:\n${optionHint}` }] : []),
                 ...(selectionModeHint ? [{ text: selectionModeHint === "single" ? "КРИТИЧНО: інтерфейс дозволяє вибрати лише ОДНУ відповідь. Поверни рівно один елемент у answers." : "Інтерфейс дозволяє кілька відповідей. Поверни всі правильні варіанти." }] : []),
-                ...(selectionHint ? [{ text: `Текст, виділений користувачем для фокусу:\n${selectionHint}` }] : []),
                 { inline_data: { mime_type: mimeType, data: imageBase64 } }
               ]
             }]

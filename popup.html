@@ -19,20 +19,52 @@
     .hero img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 5px 18px #5c4dce55; }
     .hero h1 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
     .hero p { margin: 2px 0 0; color: #9d9ab6; font-size: 10px; }
-    .language-select { width: auto; min-width: 86px; margin-left: auto; padding: 6px 7px; font-size: 10px; }
+    .language-select { width: auto; min-width: 86px; margin-left: auto; padding: 6px 7px; font-size: 10px; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease, transform .2s ease; }
+    .language-select:hover { border-color: #7968ff; background-color: #171629; transform: translateY(-1px); }
+    .language-select:focus-visible { transform: translateY(-1px) scale(1.015); }
+    .language-select:focus:not(:focus-visible) { border-color: #35344c; box-shadow: none; transform: none; }
+    .language-select.language-changed { animation: language-change .42s ease; }
+    @keyframes language-change { 0% { transform: scale(1); } 45% { transform: scale(1.06); box-shadow: 0 0 0 3px #7968ff33, 0 0 16px #7968ff44; } 100% { transform: scale(1); } }
     .section { margin-top: 13px; padding: 11px; border: 1px solid #2b2a3d; border-radius: 13px; background: #191927; }
     .section-title { margin-bottom: 8px; color: #bcb8d2; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .response-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .response-title-row .section-title { margin-bottom: 0; }
+    .response-title-row .api-usage { margin: 0; font-size: 10px; text-align: right; white-space: nowrap; }
     label { display: block; margin: 10px 0 5px; color: #aaa6c0; font-size: 11px; font-weight: 600; }
     label:first-child { margin-top: 0; }
     input, textarea, select { width: 100%; padding: 8px 9px; border: 1px solid #35344c; border-radius: 8px; outline: none; color: #f4f2ff; background: #11111b; font: inherit; transition: border-color .15s, box-shadow .15s; }
-    .checkbox-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; color: #aaa6c0; font-size: 10px; cursor: pointer; }
-    .checkbox-row input { width: 13px; height: 13px; margin: 0; accent-color: #7968ff; cursor: pointer; }
-    .api-help { margin-top: 8px; color: #aaa6c0; font-size: 10px; line-height: 1.4; }
-    .api-help summary { color: #9d8cff; cursor: pointer; }
-    .api-help summary:hover { color: #c1b8ff; }
-    .api-help ol { margin: 7px 0 7px 17px; padding: 0; }
-    .api-help li { margin: 3px 0; }
-    .api-help a { color: #72b5ff; }
+    .checkbox-row { display: flex; align-items: center; gap: 6px; min-height: 15px; margin-top: 7px; color: #aaa6c0; font-size: 10px; line-height: 15px; cursor: pointer; }
+    .api-key-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 10px; }
+    .api-help-toggle { display: inline-flex; align-items: center; justify-self: start; gap: 5px; width: auto; max-width: 100%; margin: 0; padding: 4px 6px; color: #9d8cff; background: #222139; border: 1px solid #393653; box-shadow: none; font-size: 10px; font-weight: 600; }
+    .api-help-title { white-space: nowrap; }
+    .api-help-toggle:hover { color: #c1b8ff; background: #2b2a3d; }
+    .api-help-toggle:active { color: #fff; background: #393653; border-color: #7968ff; box-shadow: none; }
+    .api-help-toggle.open { animation: api-help-pulse .45s ease; }
+    .api-help-chevron { display: inline-flex; width: 24px; height: 18px; align-items: center; justify-content: center; gap: 0; font: 16px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .api-help-chevron .chevron { position: relative; display: inline-block; min-width: 11px; transition: transform .3s cubic-bezier(.22, .8, .25, 1), opacity .2s ease; }
+    .api-help-chevron .chevron::before { content: "⌃"; }
+    .api-help-chevron .curve { display: inline-block; color: currentColor; min-width: 8px; transform: translateX(-1px) rotateY(0deg); transition: opacity .25s ease, transform .35s cubic-bezier(.22, .8, .25, 1); }
+    .api-help-chevron .curve::before { content: ")"; }
+    .api-help-toggle[aria-expanded="true"] .chevron::before { content: "⌄"; }
+    .api-help-toggle[aria-expanded="true"] .chevron { transform: translateY(1px); }
+    .api-help-toggle[aria-expanded="true"] .curve { opacity: .72; transform: translateX(1px) rotateY(180deg); }
+    .api-help-toggle[aria-expanded="true"] .curve::before { content: "("; }
+    .api-help-content { max-height: 0; margin-top: 9px; overflow: hidden; color: #aaa6c0; font-size: 10px; line-height: 1.5; opacity: 0; transform: translateY(-5px); transition: max-height .35s ease, opacity .25s ease, transform .35s ease; }
+    .api-help-content.open { max-height: 320px; opacity: 1; transform: translateY(0); }
+    .api-help-content[hidden] { display: none; }
+    @keyframes api-help-pulse { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
+    .api-key-visibility-row { display: flex; align-items: center; flex: 0 1 auto; min-height: 15px; margin: 0; padding-right: 2px; white-space: nowrap; }
+    .checkbox-row input[type="checkbox"] { position: relative; appearance: none; -moz-appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 14px !important; min-width: 14px !important; max-width: 14px !important; height: 14px !important; min-height: 14px !important; max-height: 14px !important; flex: 0 0 14px !important; margin: 0 !important; padding: 0 !important; border: 1px solid #5b5877; border-radius: 3px; background: #11111b; cursor: pointer; vertical-align: middle; transition: background .2s ease, border-color .2s ease, transform .16s ease, box-shadow .2s ease; }
+    .checkbox-row input::after { position: absolute; top: 2px; left: 4px; width: 3px; height: 6px; border: solid #fff; border-width: 0 1.5px 1.5px 0; content: ""; opacity: 0; transform: rotate(45deg) scale(.35); transition: opacity .16s ease, transform .2s cubic-bezier(.22, .8, .25, 1); }
+    .checkbox-row input:checked { border-color: #57e39a; background: linear-gradient(135deg, #35c878, #19a968); box-shadow: none; animation: checkbox-pop .3s ease; }
+    .checkbox-row input:checked::after { opacity: 1; transform: rotate(45deg) scale(1); }
+    .checkbox-row input:active { transform: scale(.86); }
+    .checkbox-row input:focus-visible { outline: none; box-shadow: 0 0 0 3px #7968ff44; }
+    .checkbox-row input:not(:checked):focus { box-shadow: none; }
+    @keyframes checkbox-pop { 0% { transform: scale(.8); box-shadow: 0 0 0 0 #57e39a00; } 45% { transform: scale(1.12); box-shadow: 0 0 0 3px #57e39a55; } 100% { transform: scale(1); box-shadow: 0 0 0 0 #57e39a00; } }
+    .api-help-content ol { margin: 7px 0 7px 17px; padding: 0; }
+    .api-help-content li { margin: 3px 0; }
+    .api-help-content a { color: #72b5ff; }
     .api-warning { color: #d6ad72; }
     input:focus, textarea:focus, select:focus { border-color: #7968ff; box-shadow: 0 0 0 3px #7968ff22; }
     textarea { min-height: 66px; overflow-y: hidden; resize: none; line-height: 1.4; }
@@ -40,23 +72,24 @@
     .mode-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border: 1px solid #35344c; border-radius: 9px; background: #11111b; overflow: hidden; }
     .mode-switch::before { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 5px); border-radius: 7px; background: #6556e9; box-shadow: 0 3px 10px #5d55da44; content: ""; pointer-events: none; transition: transform .38s cubic-bezier(.22, .8, .25, 1); }
     .mode-switch.automatic::before { transform: translateX(calc(100% + 4px)); }
+    .position-switch.left::before { transform: translateX(calc(100% + 4px)); }
     .mode-button { position: relative; z-index: 1; margin: 0; padding: 7px 5px; color: #9692ae; background: transparent !important; border: 0; box-shadow: none !important; font-size: 11px; transition: color .25s ease; }
     .mode-button.active { color: #fff; }
+    .position-button { padding: 7px 2px; font-size: 10px; white-space: nowrap; }
     .interval-field.hidden { display: none; }
     small { display: block; margin-top: 6px; color: #817d99; font-size: 10px; line-height: 1.35; }
     .range-row { display: flex; align-items: center; gap: 9px; }
     input[type="range"] { padding: 0; accent-color: #7968ff; }
     #opacity-value { min-width: 30px; color: #c9c4ff; text-align: right; font-variant-numeric: tabular-nums; }
-    button { width: 100%; margin-top: 13px; padding: 9px; border: 0; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #715fff, #4e8dff); box-shadow: 0 7px 18px #5d55da33; cursor: pointer; font: inherit; font-weight: 700; transition: transform .15s, filter .15s, background .2s, box-shadow .2s; }
+    button { position: relative; width: 100%; margin-top: 13px; padding: 9px; border: 0; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #715fff, #4e8dff); box-shadow: 0 7px 18px #5d55da33; cursor: pointer; font: inherit; font-weight: 700; transition: transform .15s ease, filter .2s ease, background .2s ease, box-shadow .2s ease; }
     button:hover { filter: brightness(1.1); }
-    button:active, button.pressed { transform: translateY(1px); color: #fff; background: linear-gradient(135deg, #35c878, #19a968); box-shadow: 0 0 0 2px #57e39a55, 0 7px 18px #23bd7555; }
+    button:active, button.pressed { transform: translateY(1px) scale(.985); color: #fff; background: linear-gradient(135deg, #604fd1, #3979df); box-shadow: 0 0 0 2px #8f83ff44, 0 4px 12px #5d55da55; }
     button.secondary { margin-top: 8px; color: #c9c4ff; background: #222139; border: 1px solid #393653; box-shadow: none; }
-    button.secondary:active, button.secondary.pressed { color: #fff; background: linear-gradient(135deg, #35c878, #19a968); border-color: #57e39a; box-shadow: 0 0 0 2px #57e39a33, 0 7px 18px #23bd7544; }
+    button.secondary:active, button.secondary.pressed { color: #fff; background: #302d50; border-color: #7968ff; box-shadow: 0 0 0 2px #7968ff33, 0 4px 12px #5d55da44; }
     button.success { color: #fff; background: linear-gradient(135deg, #35c878, #19a968); border-color: #57e39a; box-shadow: 0 0 0 2px #57e39a33, 0 7px 18px #23bd7544; }
     #status { min-height: 15px; margin-top: 9px; color: #7ee2b8; text-align: center; font-size: 11px; }
     .api-usage { margin-top: 10px; color: #817d99; font-size: 10px; text-align: center; }
-    .instruction-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .instruction-label-row { align-items: center; margin-bottom: 6px; }
+    .instruction-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; margin-bottom: 8px; }
     .instruction-label-row label { display: flex; align-items: center; flex: 1; margin: 0; font-size: 12px; line-height: 1.2; }
     .instruction-toggle { flex: 0 0 auto; width: auto; margin: 0; padding: 4px 8px; color: #aaa6c2; background: #222139; border: 1px solid #393653; box-shadow: none; font-size: 10px; white-space: nowrap; }
     .instruction-toggle:hover { color: #fff; background: #2b2a3d; }
@@ -80,15 +113,23 @@
     button.instruction-toggle:active { color: #fff; background: #2b2a3d; border-color: #7968ff; box-shadow: none; }
     button.instruction-toggle.flash-show { animation: instruction-show .55s ease; }
     button.instruction-toggle.flash-hide { animation: instruction-hide .55s ease; }
+    .instruction-label-row label.label-animate { animation: instruction-label-swap .3s ease; }
     @keyframes instruction-show { 0%, 100% { color: #aaa6c2; background: #222139; border-color: #393653; } 35% { color: #fff; background: #35c878; border-color: #57e39a; box-shadow: 0 0 0 2px #57e39a44, 0 5px 14px #23bd7555; } }
     @keyframes instruction-hide { 0%, 100% { color: #aaa6c2; background: #222139; border-color: #393653; } 35% { color: #fff; background: #d94b61; border-color: #ff7182; box-shadow: 0 0 0 2px #ff718244, 0 5px 14px #d94b6155; } }
+    @keyframes instruction-label-swap { 0% { opacity: .35; transform: translateY(3px); } 100% { opacity: 1; transform: translateY(0); } }
     .snowflake-trigger { position: absolute; z-index: 25; width: 26px; height: 26px; margin: 0; padding: 0; border: 1px solid #8fdcff66; border-radius: 50%; color: #dff8ff; background: #4daeff33; box-shadow: 0 0 14px #62dfff66; font-size: 16px; line-height: 1; }
     .snowflake-trigger:hover { filter: brightness(1.2); transform: rotate(12deg) scale(1.08); }
-    .snowflake-trigger:active { background: #35c878; }
-    #system-instruction-label { cursor: pointer; }
+    .snowflake-trigger:active { background: #4e8dff; border-color: #8fdcff; }
+    #system-instruction-label { cursor: default; }
     #system-instruction-label:focus-visible { outline: 2px solid #72d9ff; outline-offset: 3px; border-radius: 3px; }
+    #system-instruction-label .easter-letter { cursor: pointer; }
+    #system-instruction-label .easter-letter:hover { color: #c9c4d8; text-shadow: 0 0 5px #c9c4d844; }
+    #system-instruction-label .easter-letter:focus-visible { outline: 2px solid #57e39a; outline-offset: 2px; border-radius: 3px; }
+    .easter-notice { position: fixed; z-index: 60; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 7px 10px; border: 1px solid #57e39a99; border-radius: 8px; color: #8ff0b8; background: #153326ee; box-shadow: 0 5px 18px #0b241788, 0 0 12px #57e39a33; font-size: 11px; font-weight: 700; opacity: 0; pointer-events: none; transform: translateX(-130%); }
+    .easter-notice.active { animation: easter-notice-slide 2.8s cubic-bezier(.22, .8, .25, 1) both; }
+    @keyframes easter-notice-slide { 0% { opacity: 0; transform: translateX(-130%); } 16% { opacity: 1; transform: translateX(0); } 68% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(calc(100vw - 10px)); } }
     .winter-vibe-row { margin-top: 8px; color: #dff8ff; }
-    .winter-vibe-row input { accent-color: #50cfff; }
+    .winter-vibe-row input { accent-color: transparent; }
     .snow-layer { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
     .snow-layer.active, .snow-layer.draining { opacity: 1; }
     .snow-layer.fading { opacity: 0; transition: opacity 6s ease; }
@@ -114,9 +155,11 @@
     <div class="section-title"><span data-i18n="connection">Підключення</span> · Gemini</div>
     <label for="api-key" data-i18n="apiKey">Gemini API Key</label>
     <input id="api-key" type="text" autocomplete="off" spellcheck="false" placeholder="Тут введіть ваш API-ключ..." data-i18n-placeholder="apiKeyPlaceholder">
-    <label class="checkbox-row"><input id="hide-api-key" type="checkbox"><span data-i18n="hideApiKey">Сховати API ключ</span></label>
-    <details class="api-help">
-      <summary data-i18n="apiHelpTitle">Як отримати API-ключ?</summary>
+    <div class="api-key-actions">
+      <button id="api-help-toggle" class="api-help-toggle" type="button" aria-expanded="false"><span class="api-help-title" data-i18n="apiHelpTitle">Де отримати API-ключ?</span><span class="api-help-chevron" aria-hidden="true"><span class="chevron"></span><span class="curve"></span></span></button>
+      <label class="checkbox-row api-key-visibility-row"><input id="hide-api-key" type="checkbox"><span data-i18n="hideApiKey">Сховати API ключ</span></label>
+    </div>
+    <div id="api-help-content" class="api-help-content" hidden>
       <ol>
         <li data-i18n="apiHelpStep1">Увійдіть у Google-акаунт.</li>
         <li data-i18n="apiHelpStep2">Відкрийте Google AI Studio та розділ API keys.</li>
@@ -125,9 +168,9 @@
       </ol>
       <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="apiHelpOpen">Відкрити Google AI Studio</a>
       <div class="api-warning" data-i18n="apiHelpWarning">Не передавайте API-ключ іншим і не публікуйте його в інтернеті.</div>
-    </details>
+    </div>
     <div class="instruction-label-row">
-      <label id="system-instruction-label" for="system-instruction" role="button" tabindex="0" aria-expanded="false" data-i18n="systemInstruction">Системна інструкція</label>
+      <label id="system-instruction-label" for="system-instruction" aria-expanded="false"><span id="easter-letter" class="easter-letter" role="button" tabindex="0" aria-label="Пасхалка">С</span><span id="system-instruction-label-text">истемна інструкція</span></label>
       <button id="toggle-instruction" class="instruction-toggle" type="button" aria-expanded="true">Сховати</button>
       <button id="snowflake-trigger" class="snowflake-trigger" type="button" hidden aria-label="Відкрити режим зимового вайбу" title="Відкрити режим зимового вайбу">❄</button>
     </div>
@@ -168,11 +211,21 @@
     </div>
   </section>
   <section class="section">
-    <div class="section-title" data-i18n="response">Відповідь</div>
-    <label class="checkbox-row"><input id="selection-hint" type="checkbox"><span data-i18n="selectionHint">Використовувати виділений текст як підказку</span></label>
+    <div class="response-title-row">
+      <div class="section-title" data-i18n="response">Відповідь</div>
+      <div id="request-usage" class="api-usage" aria-live="polite">Запити сьогодні: 0 / 500 · залишилось: 500</div>
+    </div>
     <label for="opacity" data-i18n="opacity">Прозорість тексту</label>
     <div class="range-row"><input id="opacity" type="range" min="0.1" max="1" step="0.05"><span id="opacity-value">0.45</span></div>
-    <div id="request-usage" class="api-usage" aria-live="polite">Запити сьогодні: 0 / 500 · залишилось: 500</div>
+    <label for="answer-position" data-i18n="answerPosition">Місце відповіді</label>
+    <div id="answer-position-switch" class="mode-switch position-switch" role="group" aria-label="Місце відповіді">
+      <button class="mode-button position-button" type="button" data-position="bottom-right" data-i18n="bottomRight">Правий нижній</button>
+      <button class="mode-button position-button" type="button" data-position="bottom-left" data-i18n="bottomLeft">Лівий нижній</button>
+    </div>
+    <select id="answer-position" hidden aria-hidden="true">
+      <option value="bottom-right">bottom-right</option>
+      <option value="bottom-left">bottom-left</option>
+    </select>
   </section>
   <section class="section">
     <div class="section-title" data-i18n="controls">Керування</div>
@@ -186,9 +239,8 @@
     <small data-i18n="selfUninstallHelp">Після натискання розширення видалиться без підтвердження.</small>
     <button id="apply-uninstall-shortcut" class="secondary" type="button" data-i18n="applyUninstallShortcut">Застосувати клавішу видалення</button>
   </section>
-  <button id="save" type="button" data-i18n="save">Зберегти налаштування</button>
-    <button id="shortcut-settings" class="secondary" type="button" data-i18n="shortcutSettings">Перейти до налаштувань</button>
   <div id="status" role="status" aria-live="polite"></div>
+  <div id="easter-notice" class="easter-notice" role="status" aria-live="polite" data-i18n="easterActivated">Пасхалку активовано</div>
   <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
   <script src="popup.js"></script>
 </body>

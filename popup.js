@@ -13,12 +13,18 @@ const TRANSLATIONS = {
     tagline: "The fastest screenshots — honestly!!!)", connection: "Connection", apiKey: "Gemini API Key", hideApiKey: "Hide API key", apiHelpTitle: "How to get an API key?", apiHelpStep1: "Sign in to your Google account.", apiHelpStep2: "Open Google AI Studio and the API keys section.", apiHelpStep3: "Click Create API key and copy the key.", apiHelpStep4: "Paste the key here and save the settings.", apiHelpOpen: "Open Google AI Studio", apiHelpWarning: "Do not share your API key or publish it online.", systemInstruction: "System instruction", automation: "Automation", workMode: "Working mode", manualShort: "Manual", automaticShort: "Automatic", manualMode: "Manual — with a shortcut", automaticMode: "Automatic — by interval", interval: "Screenshot interval, seconds", response: "Response", opacity: "Text opacity", controls: "Controls", shortcut: "Keyboard shortcut", shortcutPlaceholder: "Ctrl+Shift+Q", shortcutHelp: "Manual input. Examples: Ctrl+Shift+Q, Alt+Shift+A, Ctrl+Alt+P or F2.", applyShortcut: "Apply keyboard shortcut", save: "Save settings", shortcutSettings: "Open settings", saved: "Saved", saveError: "Save error", shortcutHint: "Press Ctrl/Alt + a key", shortcutFormat: "Format: Ctrl+Shift+Q or F2", shortcutApplied: "Keyboard shortcut applied", shortcutFallback: "Open about:addons → Manage Extension Shortcuts", loadError: "Could not load settings", notAssigned: "Not assigned"
   }
 };
-Object.assign(TRANSLATIONS.uk, { precisionMode: "Точність аналізу", fastPrecision: "Швидкий режим", precisionPrecision: "Точний режим", selectionHint: "Використовувати виділений текст як підказку" });
-Object.assign(TRANSLATIONS.ru, { precisionMode: "Точность анализа", fastPrecision: "Быстрый режим", precisionPrecision: "Точный режим", selectionHint: "Использовать выделенный текст как подсказку" });
-Object.assign(TRANSLATIONS.en, { precisionMode: "Analysis accuracy", fastPrecision: "Fast mode", precisionPrecision: "Precision mode", selectionHint: "Use selected text as a hint" });
+Object.assign(TRANSLATIONS.uk, { apiHelpTitle: "Де отримати API-ключ?" });
+Object.assign(TRANSLATIONS.ru, { apiHelpTitle: "Где получить API-ключ?" });
+Object.assign(TRANSLATIONS.en, { apiHelpTitle: "Where to get an API key?" });
+Object.assign(TRANSLATIONS.uk, { precisionMode: "Точність аналізу", fastPrecision: "Швидкий режим", precisionPrecision: "Точний режим" });
+Object.assign(TRANSLATIONS.ru, { precisionMode: "Точность анализа", fastPrecision: "Быстрый режим", precisionPrecision: "Точный режим" });
+Object.assign(TRANSLATIONS.en, { precisionMode: "Analysis accuracy", fastPrecision: "Fast mode", precisionPrecision: "Precision mode" });
 Object.assign(TRANSLATIONS.uk, { winterVibe: "Режим зимового вайбу", snowflakeHint: "Відкрити режим зимового вайбу" });
 Object.assign(TRANSLATIONS.ru, { winterVibe: "Режим зимнего вайба", snowflakeHint: "Открыть режим зимнего вайба" });
 Object.assign(TRANSLATIONS.en, { winterVibe: "Winter vibe mode", snowflakeHint: "Unlock winter vibe mode" });
+Object.assign(TRANSLATIONS.uk, { easterActivated: "Пасхалку активовано" });
+Object.assign(TRANSLATIONS.ru, { easterActivated: "Пасхалка активирована" });
+Object.assign(TRANSLATIONS.en, { easterActivated: "Easter egg activated" });
 Object.assign(TRANSLATIONS.uk, { apiKeyPlaceholder: "Тут введіть ваш API-ключ..." });
 Object.assign(TRANSLATIONS.ru, { apiKeyPlaceholder: "Введите здесь ваш API-ключ..." });
 Object.assign(TRANSLATIONS.en, { apiKeyPlaceholder: "Enter your API key here..." });
@@ -34,8 +40,13 @@ Object.assign(TRANSLATIONS.en, { requestUsage: "Requests today: {used} / 500 · 
 Object.assign(TRANSLATIONS.uk, { captureArea: "Область скриншота", fullViewport: "Вся видима вкладка", testOnly: "Лише область тесту" });
 Object.assign(TRANSLATIONS.ru, { captureArea: "Область скриншота", fullViewport: "Вся видимая вкладка", testOnly: "Только область теста" });
 Object.assign(TRANSLATIONS.en, { captureArea: "Screenshot area", fullViewport: "Entire visible tab", testOnly: "Test area only" });
+Object.assign(TRANSLATIONS.uk, { answerPosition: "Місце відповіді", bottomRight: "Правий нижній кут", bottomLeft: "Лівий нижній кут" });
+Object.assign(TRANSLATIONS.ru, { answerPosition: "Место ответа", bottomRight: "Правый нижний угол", bottomLeft: "Левый нижний угол" });
+Object.assign(TRANSLATIONS.en, { answerPosition: "Answer position", bottomRight: "Bottom-right corner", bottomLeft: "Bottom-left corner" });
 const apiKeyInput = document.getElementById("api-key");
 const hideApiKeyInput = document.getElementById("hide-api-key");
+const apiHelpToggle = document.getElementById("api-help-toggle");
+const apiHelpContent = document.getElementById("api-help-content");
 const instructionInput = document.getElementById("system-instruction");
 const restoreDefaultInstructionButton = document.getElementById("restore-default-instruction");
 const captureScopeInput = document.getElementById("capture-scope");
@@ -48,20 +59,23 @@ const captureIntervalInput = document.getElementById("capture-interval");
 const intervalField = document.getElementById("interval-field");
 const modeButtons = [...document.querySelectorAll(".mode-button")];
 const modeSwitch = document.getElementById("mode-switch");
-const selectionHintInput = document.getElementById("selection-hint");
 const requestUsage = document.getElementById("request-usage");
 const opacityInput = document.getElementById("opacity");
 const opacityValue = document.getElementById("opacity-value");
+const answerPositionInput = document.getElementById("answer-position");
+const answerPositionSwitch = document.getElementById("answer-position-switch");
+const positionButtons = [...document.querySelectorAll(".position-button")];
 const shortcutInput = document.getElementById("shortcut");
 const applyShortcutButton = document.getElementById("apply-shortcut");
 const selfUninstallEnabledInput = document.getElementById("self-uninstall-enabled");
 const uninstallShortcutInput = document.getElementById("uninstall-shortcut");
 const applyUninstallShortcutButton = document.getElementById("apply-uninstall-shortcut");
-const saveButton = document.getElementById("save");
-const shortcutSettingsButton = document.getElementById("shortcut-settings");
 const languageInput = document.getElementById("language");
 const status = document.getElementById("status");
 const systemInstructionLabel = document.getElementById("system-instruction-label");
+const systemInstructionLabelText = document.getElementById("system-instruction-label-text");
+const easterLetter = document.getElementById("easter-letter");
+const easterNotice = document.getElementById("easter-notice");
 const toggleInstructionButton = document.getElementById("toggle-instruction");
 const snowflakeTrigger = document.getElementById("snowflake-trigger");
 const winterVibeRow = document.getElementById("winter-vibe-row");
@@ -75,6 +89,7 @@ let snowDrainTimer = 0;
 let snowCleanupTimer = 0;
 const SNOWFLAKE_POSITION = { top: "auto", right: "auto", left: "18px", bottom: "12px" };
 const buttonFeedbackTimers = new WeakMap();
+let settingsSaveTimer = 0;
 
 applyLanguage(DEFAULT_LANGUAGE);
 void loadSettings();
@@ -88,16 +103,40 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 languageInput.addEventListener("change", async () => {
   const language = languageInput.value === "en" ? "en" : languageInput.value === "ru" ? "ru" : DEFAULT_LANGUAGE;
   applyLanguage(language);
+  languageInput.classList.remove("language-changed");
+  void languageInput.offsetWidth;
+  languageInput.classList.add("language-changed");
+  setTimeout(() => languageInput.classList.remove("language-changed"), 500);
+  languageInput.blur();
+  await loadRequestUsage();
   await chrome.storage.local.set({ language });
 });
 
 hideApiKeyInput.addEventListener("change", async () => {
   apiKeyInput.type = hideApiKeyInput.checked ? "password" : "text";
-  await chrome.storage.local.set({ apiKeyHidden: hideApiKeyInput.checked });
+  scheduleSettingsSave();
 });
 
-opacityInput.addEventListener("input", () => { opacityValue.textContent = Number(opacityInput.value).toFixed(2); });
-instructionInput.addEventListener("input", resizeInstructionInput);
+apiKeyInput.addEventListener("input", scheduleSettingsSave);
+
+apiHelpToggle.addEventListener("click", () => {
+  const expanded = apiHelpToggle.getAttribute("aria-expanded") === "true";
+  apiHelpToggle.setAttribute("aria-expanded", String(!expanded));
+  if (expanded) {
+    apiHelpContent.classList.remove("open");
+    setTimeout(() => {
+      if (apiHelpToggle.getAttribute("aria-expanded") !== "true") apiHelpContent.hidden = true;
+    }, 360);
+  } else {
+    apiHelpContent.hidden = false;
+    requestAnimationFrame(() => apiHelpContent.classList.add("open"));
+  }
+  apiHelpToggle.classList.toggle("open", !expanded);
+  if (!expanded) setTimeout(() => apiHelpToggle.classList.remove("open"), 500);
+});
+
+opacityInput.addEventListener("input", () => { opacityValue.textContent = Number(opacityInput.value).toFixed(2); scheduleSettingsSave(); });
+instructionInput.addEventListener("input", () => { resizeInstructionInput(); scheduleSettingsSave(); });
 captureScopeToggle.addEventListener("click", () => {
   const expanded = captureScopeToggle.getAttribute("aria-expanded") === "true";
   captureScopeToggle.setAttribute("aria-expanded", String(!expanded));
@@ -107,6 +146,7 @@ captureScopeOptions.forEach((option) => option.addEventListener("click", () => {
   setCaptureScope(option.dataset.value);
   captureScopeToggle.setAttribute("aria-expanded", "false");
   captureScopeMenu.hidden = true;
+  scheduleSettingsSave();
 }));
 document.addEventListener("click", (event) => {
   if (!event.target.closest("#capture-scope-picker")) {
@@ -126,14 +166,15 @@ toggleInstructionButton.addEventListener("click", () => {
 restoreDefaultInstructionButton.addEventListener("click", () => {
   instructionInput.value = DEFAULT_SYSTEM_INSTRUCTION;
   resizeInstructionInput();
+  scheduleSettingsSave();
   showButtonSuccess(restoreDefaultInstructionButton);
   status.textContent = t("restoreDefaultInstruction");
 });
-systemInstructionLabel.addEventListener("click", revealSnowflake);
-systemInstructionLabel.addEventListener("keydown", (event) => {
+easterLetter.addEventListener("click", activateEasterEgg);
+easterLetter.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" && event.key !== " ") return;
   event.preventDefault();
-  revealSnowflake();
+  activateEasterEgg();
 });
 snowflakeTrigger.addEventListener("click", unlockWinterVibe);
 winterVibeInput.addEventListener("change", () => {
@@ -147,34 +188,32 @@ winterVibeInput.addEventListener("change", () => {
   }
   void chrome.storage.local.set({ winterVibe: winterVibeInput.checked });
 });
-captureModeInput.addEventListener("change", updateCaptureModeState);
+captureModeInput.addEventListener("change", () => { updateCaptureModeState(); scheduleSettingsSave(); });
 modeButtons.forEach((button) => button.addEventListener("click", () => {
   captureModeInput.value = button.dataset.mode;
   updateCaptureModeState();
+  scheduleSettingsSave();
+}));
+captureIntervalInput.addEventListener("input", scheduleSettingsSave);
+positionButtons.forEach((button) => button.addEventListener("click", () => {
+  answerPositionInput.value = button.dataset.position === "bottom-left" ? "bottom-left" : "bottom-right";
+  updateAnswerPositionState();
+  scheduleSettingsSave();
 }));
 
-saveButton.addEventListener("click", async () => {
-  saveButton.disabled = true;
+async function persistSettings() {
   try {
-    await chrome.storage.local.set({ apiKey: apiKeyInput.value.trim(), apiKeyHidden: hideApiKeyInput.checked, language: languageInput.value === "en" ? "en" : languageInput.value === "ru" ? "ru" : DEFAULT_LANGUAGE, systemInstruction: instructionInput.value.trim() || DEFAULT_SYSTEM_INSTRUCTION, systemInstructionCollapsed: instructionCollapsed, captureScope: captureScopeInput.value === "test" ? "test" : "full", captureMode: captureModeInput.value === "automatic" ? "automatic" : "manual", captureIntervalSeconds: normalizeInterval(captureIntervalInput.value), modelMode: "fast", precisionMode: "precision", includeSelectionHint: selectionHintInput.checked, opacity: normalizeOpacity(opacityInput.value), winterVibe: winterVibeInput.checked, selfUninstallEnabled: selfUninstallEnabledInput.checked });
-    showButtonSuccess(saveButton);
-    status.textContent = t("saved");
-    setTimeout(() => { status.textContent = ""; }, 1600);
+    await chrome.storage.local.set({ apiKey: apiKeyInput.value.trim(), apiKeyHidden: hideApiKeyInput.checked, language: languageInput.value === "en" ? "en" : languageInput.value === "ru" ? "ru" : DEFAULT_LANGUAGE, systemInstruction: instructionInput.value.trim() || DEFAULT_SYSTEM_INSTRUCTION, systemInstructionCollapsed: instructionCollapsed, captureScope: captureScopeInput.value === "test" ? "test" : "full", captureMode: captureModeInput.value === "automatic" ? "automatic" : "manual", captureIntervalSeconds: normalizeInterval(captureIntervalInput.value), modelMode: "fast", precisionMode: "precision", opacity: normalizeOpacity(opacityInput.value), answerPosition: answerPositionInput.value === "bottom-left" ? "bottom-left" : "bottom-right", winterVibe: winterVibeInput.checked, selfUninstallEnabled: selfUninstallEnabledInput.checked });
   } catch { status.textContent = t("saveError"); }
-  finally { saveButton.disabled = false; }
-});
-
-shortcutSettingsButton.addEventListener("click", async () => {
-  try {
-    if (typeof chrome.commands?.openShortcutSettings === "function") await chrome.commands.openShortcutSettings();
-    else await chrome.tabs.create({ url: globalThis.browser ? "about:addons" : "chrome://extensions/shortcuts" });
-    window.close();
-  } catch { status.textContent = t("shortcutFallback"); }
-});
+}
+function scheduleSettingsSave() {
+  clearTimeout(settingsSaveTimer);
+  settingsSaveTimer = setTimeout(() => void persistSettings(), 250);
+}
 
 applyShortcutButton.addEventListener("click", () => void applyShortcut(shortcutInput.value));
 applyUninstallShortcutButton.addEventListener("click", () => void applyShortcut(uninstallShortcutInput.value, "uninstall-extension", applyUninstallShortcutButton));
-selfUninstallEnabledInput.addEventListener("change", () => void chrome.storage.local.set({ selfUninstallEnabled: selfUninstallEnabledInput.checked }));
+selfUninstallEnabledInput.addEventListener("change", scheduleSettingsSave);
 shortcutInput.addEventListener("keydown", (event) => {
   const capturedShortcut = getShortcutFromEvent(event);
   if (capturedShortcut) { event.preventDefault(); shortcutInput.value = capturedShortcut; status.textContent = t("shortcutHint"); return; }
@@ -207,20 +246,21 @@ async function applyShortcut(value, commandName = "analyze-screen", button = app
 
 async function loadSettings() {
   try {
-    const settings = await chrome.storage.local.get({ apiKey: "", apiKeyHidden: false, language: DEFAULT_LANGUAGE, systemInstruction: DEFAULT_SYSTEM_INSTRUCTION, systemInstructionCollapsed: false, captureScope: "full", captureMode: "manual", captureIntervalSeconds: 60, modelMode: "fast", precisionMode: "fast", includeSelectionHint: false, opacity: DEFAULT_OPACITY, winterVibe: false, selfUninstallEnabled: true });
+    const settings = await chrome.storage.local.get({ apiKey: "", apiKeyHidden: false, language: DEFAULT_LANGUAGE, systemInstruction: DEFAULT_SYSTEM_INSTRUCTION, systemInstructionCollapsed: false, captureScope: "full", captureMode: "manual", captureIntervalSeconds: 60, modelMode: "fast", precisionMode: "fast", opacity: DEFAULT_OPACITY, answerPosition: "bottom-right", winterVibe: false, selfUninstallEnabled: true });
     apiKeyInput.value = typeof settings.apiKey === "string" ? settings.apiKey : "";
     hideApiKeyInput.checked = settings.apiKeyHidden === true;
     apiKeyInput.type = hideApiKeyInput.checked ? "password" : "text";
     languageInput.value = settings.language === "en" || settings.language === "ru" ? settings.language : DEFAULT_LANGUAGE; applyLanguage(languageInput.value);
     instructionInput.value = typeof settings.systemInstruction === "string" ? settings.systemInstruction : DEFAULT_SYSTEM_INSTRUCTION;
-    setInstructionCollapsed(settings.systemInstructionCollapsed === true, false);
+    setInstructionCollapsed(settings.systemInstructionCollapsed === true, false, false);
     resizeInstructionInput();
     setCaptureScope(settings.captureScope === "test" ? "test" : "full", false);
     captureModeInput.value = settings.captureMode === "automatic" ? "automatic" : "manual";
     const savedInterval = (settings.captureIntervalSeconds ?? (Number(settings.captureIntervalMinutes) * 60)) || 60;
     captureIntervalInput.value = String(normalizeInterval(savedInterval)); updateCaptureModeState();
-    selectionHintInput.checked = settings.includeSelectionHint === true;
     opacityInput.value = String(normalizeOpacity(settings.opacity)); opacityValue.textContent = Number(opacityInput.value).toFixed(2);
+    answerPositionInput.value = settings.answerPosition === "bottom-left" ? "bottom-left" : "bottom-right";
+    updateAnswerPositionState();
     winterVibeInput.checked = settings.winterVibe === true;
     selfUninstallEnabledInput.checked = settings.selfUninstallEnabled !== false;
     renderSnow();
@@ -256,8 +296,16 @@ function applyLanguage(language) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => { const value = TRANSLATIONS[selectedLanguage][element.dataset.i18nPlaceholder]; if (value) element.placeholder = value; });
   snowflakeTrigger.title = TRANSLATIONS[selectedLanguage].snowflakeHint;
   snowflakeTrigger.setAttribute("aria-label", TRANSLATIONS[selectedLanguage].snowflakeHint);
+  updateInstructionLabelText();
   updateInstructionToggleText();
   updateCaptureScopePicker();
+}
+
+function updateInstructionLabelText() {
+  const text = t("systemInstruction");
+  if (!systemInstructionLabelText || !easterLetter || !text) return;
+  easterLetter.textContent = text.charAt(0);
+  systemInstructionLabelText.textContent = text.slice(1);
 }
 
 function t(key) { const language = languageInput?.value === "en" ? "en" : languageInput?.value === "ru" ? "ru" : DEFAULT_LANGUAGE; return TRANSLATIONS[language][key] || TRANSLATIONS[DEFAULT_LANGUAGE][key] || key; }
@@ -279,6 +327,12 @@ function updateCaptureModeState() {
   intervalField.classList.toggle("hidden", !isAutomatic);
   modeButtons.forEach((button) => button.classList.toggle("active", button.dataset.mode === captureModeInput.value));
 }
+
+function updateAnswerPositionState() {
+  const isLeft = answerPositionInput.value === "bottom-left";
+  answerPositionSwitch.classList.toggle("left", isLeft);
+  positionButtons.forEach((button) => button.classList.toggle("active", (button.dataset.position === "bottom-left") === isLeft));
+}
 function setCaptureScope(value, persist = false) {
   captureScopeInput.value = value === "test" ? "test" : "full";
   updateCaptureScopePicker();
@@ -293,12 +347,20 @@ function updateCaptureScopePicker() {
     option.setAttribute("aria-selected", String(option.dataset.value === captureScopeInput.value));
   });
 }
-function setInstructionCollapsed(collapsed, resize = true) {
+function setInstructionCollapsed(collapsed, resize = true, animate = true) {
   instructionCollapsed = collapsed === true;
   instructionInput.hidden = instructionCollapsed;
   restoreDefaultInstructionButton.hidden = instructionCollapsed;
   toggleInstructionButton.setAttribute("aria-expanded", String(!instructionCollapsed));
   updateInstructionToggleText();
+  if (animate) {
+  if (animate) {
+    systemInstructionLabel.classList.remove("label-animate");
+    void systemInstructionLabel.offsetWidth;
+    systemInstructionLabel.classList.add("label-animate");
+    setTimeout(() => systemInstructionLabel.classList.remove("label-animate"), 350);
+  }
+  }
   if (resize && !instructionCollapsed) resizeInstructionInput();
 }
 function updateInstructionToggleText() {
@@ -333,6 +395,15 @@ function getShortcutFromEvent(event) {
 }
 
 function normalizeOpacity(value) { const number = Number(value); if (!Number.isFinite(number)) return DEFAULT_OPACITY; return Math.min(1, Math.max(0.1, Math.round(number / 0.05) * 0.05)); }
+
+function activateEasterEgg() {
+  revealSnowflake();
+  easterNotice.classList.remove("active");
+  void easterNotice.offsetWidth;
+  easterNotice.textContent = t("easterActivated");
+  easterNotice.classList.add("active");
+  setTimeout(() => easterNotice.classList.remove("active"), 3000);
+}
 
 function revealSnowflake() {
   if (!snowflakeTrigger.hidden) return;

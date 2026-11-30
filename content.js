@@ -1,10 +1,11 @@
 (() => {
-  const singletonKey = "__quickPeekAIContentLoaded";
+  const singletonKey = "__uiStateReady";
   if (globalThis[singletonKey]) return;
   globalThis[singletonKey] = true;
 
   let host = null;
   let shadow = null;
+  let indicatorContainer = null;
   let label = null;
   let hideTimer = null;
   let renderVersion = 0;
@@ -12,10 +13,6 @@
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "ping") {
       sendResponse({ ok: true });
-      return;
-    }
-    if (message?.type === "get-selection") {
-      sendResponse({ text: window.getSelection()?.toString() || "" });
       return;
     }
     if (message?.type === "get-test-options") {
@@ -32,6 +29,10 @@
     if (message?.type === "show-result") showResult(message.text);
   });
 
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && changes.answerPosition) void applyIndicatorPosition();
+  });
+
   function ensureOverlay() {
     clearTimeout(hideTimer);
     if (host?.isConnected && label) {
@@ -40,17 +41,34 @@
     }
     host = document.createElement("div");
     host.setAttribute("aria-hidden", "true");
-    host.style.cssText = "position:fixed;bottom:8px;right:10px;z-index:2147483647;pointer-events:none;user-select:none;transition:opacity 220ms ease;opacity:1;";
+    host.style.cssText = "position:fixed;bottom:8px;right:10px;z-index:9999;pointer-events:none;user-select:none;transition:opacity 220ms ease;opacity:1;";
     shadow = host.attachShadow({ mode: "closed" });
+    indicatorContainer = document.createElement("span");
+    indicatorContainer.style.cssText = "all:initial;display:block;position:relative;box-sizing:border-box;max-width:70vw;overflow:visible;color:#777;font:11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;";
     label = document.createElement("span");
-    label.style.cssText = "display:block;font:11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#777;white-space:pre-wrap;max-width:50vw;overflow-wrap:anywhere;";
-    shadow.append(label);
+    label.style.cssText = "all:initial;display:block;box-sizing:border-box;max-width:70vw;overflow:visible;color:inherit;font:inherit;line-height:inherit;white-space:inherit;overflow-wrap:inherit;";
+    indicatorContainer.append(label);
+    shadow.append(indicatorContainer);
     (document.documentElement || document.body)?.append(host);
+  }
+
+  async function applyIndicatorPosition() {
+    if (!host) return;
+    try {
+      const settings = await chrome.storage.local.get({ answerPosition: "bottom-right" });
+      const position = settings.answerPosition === "bottom-left" ? "bottom-left" : "bottom-right";
+      host.style.right = position === "bottom-left" ? "auto" : "10px";
+      host.style.left = position === "bottom-left" ? "10px" : "auto";
+    } catch {
+      host.style.right = "10px";
+      host.style.left = "auto";
+    }
   }
 
   async function showLoading() {
     const version = ++renderVersion;
     ensureOverlay();
+    await applyIndicatorPosition();
     label.textContent = "";
     label.style.width = "4px";
     label.style.height = "4px";
@@ -70,6 +88,7 @@
   async function showResult(value) {
     const version = ++renderVersion;
     ensureOverlay();
+    await applyIndicatorPosition();
     const settings = await chrome.storage.local.get({ opacity: 0.45 });
     if (version !== renderVersion || !label) return;
     const opacity = Number(settings.opacity);
@@ -88,6 +107,7 @@
         host?.remove();
         host = null;
         shadow = null;
+        indicatorContainer = null;
         label = null;
       }, 240);
     }, 5000);
