@@ -31,7 +31,7 @@ Never publish or share your API key. Each user should use their own key.
 
 ## Install on Chrome or Opera GX
 
-For a ready-made package, open the [Releases](https://github.com/AGraves2347/ExamPasser/releases) page and download:
+For a ready-made package, open the [Releases](https://github.com/ashleygraveslover/ExamPasser/releases) page and download:
 
 - `ExamPasser-Chrome.zip` for Chrome;
 - `ExamPasser-Opera.zip` for Opera GX.
@@ -49,7 +49,7 @@ Keep the selected folder in place because the browser loads the extension direct
 
 ## Install on Firefox or Zen Browser
 
-For a ready-made package, download `File for quick download FireFox.xpi` from the [Releases](https://github.com/AGraves2347/ExamPasser/releases) page. This file is already signed by Mozilla and can be installed directly in Firefox or Zen Browser. `ExamPasser-Firefox.zip` contains the unpacked source package for development.
+For a ready-made package, download `File for quick download FireFox.xpi` from the [Releases](https://github.com/ashleygraveslover/ExamPasser/releases) page. This file is already signed by Mozilla and can be installed directly in Firefox or Zen Browser. `ExamPasser-Firefox.zip` contains the unpacked source package for development.
 
 1. Open `about:addons`.
 2. Select the gear menu → **Install Add-on From File**.
@@ -63,6 +63,10 @@ For a ready-made package, download `File for quick download FireFox.xpi` from th
 - Custom shortcuts can be configured from the extension menu or browser settings.
 - Manual mode starts an analysis with a hotkey.
 - Automatic mode starts analyses at the selected interval.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the project history.
 
 ## Project structure
 
