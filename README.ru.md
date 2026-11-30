@@ -31,7 +31,7 @@ ExamPasser делает скриншот текущей вкладки вруч�
 
 ## Установка в Chrome или Opera GX
 
-Готовые архивы можно скачать на странице [Releases](https://github.com/AGraves2347/ExamPasser/releases):
+Готовые архивы можно скачать на странице [Releases](https://github.com/ashleygraveslover/ExamPasser/releases):
 
 - `ExamPasser-Chrome.zip` — для Chrome;
 - `ExamPasser-Opera.zip` — для Opera GX.
@@ -49,7 +49,7 @@ ExamPasser делает скриншот текущей вкладки вруч�
 
 ## Установка в Firefox или Zen Browser
 
-Скачай `File for quick download FireFox.xpi` со страницы [Releases](https://github.com/AGraves2347/ExamPasser/releases). Файл уже подписан Mozilla и устанавливается без повторной проверки. `ExamPasser-Firefox.zip` предназначен для разработки.
+Скачай `File for quick download FireFox.xpi` со страницы [Releases](https://github.com/ashleygraveslover/ExamPasser/releases). Файл уже подписан Mozilla и устанавливается без повторной проверки. `ExamPasser-Firefox.zip` предназначен для разработки.
 
 1. Открой `about:addons`.
 2. Нажми шестерёнку → **Install Add-on From File**.
@@ -63,6 +63,23 @@ ExamPasser делает скриншот текущей вкладки вруч�
 - Горячую клавишу можно изменить в меню расширения или настройках браузера.
 - Ручной режим запускает анализ по горячей клавише.
 - Автоматический режим запускает анализ через выбранный интервал.
+
+## Структура проекта
+
+- `manifest.json` — основной manifest для Chrome.
+- `manifest.chrome.json` — manifest для Chrome.
+- `manifest.opera.json` — manifest для Opera/Opera GX.
+- `manifest.firefox.json` — manifest для Firefox/Zen Browser.
+- `background.js` — фоновая логика, скриншоты, расписание и запросы к Gemini.
+- `content.js` — изолированный оверлей ответа.
+- `popup.html` — интерфейс настроек.
+- `popup.js` — логика настроек, локализация и сохранение данных.
+- `icon.svg` и `icon-*.png` — иконки расширения.
+- `ExamPasser-Firefox-signed.xpi` — подписанный пакет Firefox для быстрой установки.
+
+## История изменений
+
+См. [CHANGELOG.md](CHANGELOG.md).
 
 ## Приватность
 
