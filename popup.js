@@ -323,6 +323,7 @@ function applyLanguage(language) {
   updateInstructionLabelText();
   updateInstructionToggleText();
   updateCaptureScopePicker();
+  setRandomAnswerLetter();
 }
 
 function updateInstructionLabelText() {
