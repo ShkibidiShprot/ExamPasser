@@ -69,6 +69,7 @@
     .api-help-content a { color: #72b5ff; }
     .api-warning { color: #d6ad72; }
     input:focus, textarea:focus, select:focus { border-color: #7968ff; box-shadow: 0 0 0 3px #7968ff22; }
+    input[type="range"]:focus { outline: none; border-color: transparent; box-shadow: none; }
     textarea { min-height: 66px; overflow-y: hidden; resize: none; line-height: 1.4; }
     input:disabled { opacity: .45; cursor: not-allowed; }
     .mode-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border: 1px solid #35344c; border-radius: 9px; background: #11111b; overflow: hidden; }
@@ -81,14 +82,38 @@
     .interval-field.hidden { display: none; }
     small { display: block; margin-top: 6px; color: #817d99; font-size: 10px; line-height: 1.35; }
     .range-row { display: flex; align-items: center; gap: 9px; }
-    input[type="range"] { padding: 0; accent-color: #7968ff; }
+    .range-shell { position: relative; flex: 1; min-width: 0; height: 18px; }
+    input[type="range"] { position: relative; z-index: 1; appearance: none; -moz-appearance: none; -webkit-appearance: none; height: 18px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 5px; border: 1px solid #3d3a59; border-radius: 999px; background: linear-gradient(90deg, #765cff 0 var(--range-progress, 45%), #28263a var(--range-progress, 45%) 100%); box-shadow: inset 0 1px 2px #0008, 0 0 8px #7968ff2b; }
+    input[type="range"]::-moz-range-track { height: 5px; border: 1px solid #3d3a59; border-radius: 999px; background: linear-gradient(90deg, #765cff 0 var(--range-progress, 45%), #28263a var(--range-progress, 45%) 100%); box-shadow: inset 0 1px 2px #0008, 0 0 8px #7968ff2b; }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; width: 4px; height: 18px; margin-top: -7px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
+    input[type="range"]::-moz-range-thumb { width: 4px; height: 18px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
+    input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:focus-visible::-webkit-slider-thumb { width: 6px; box-shadow: none; }
+    input[type="range"]:hover::-moz-range-thumb, input[type="range"]:focus-visible::-moz-range-thumb { width: 6px; box-shadow: none; }
     #opacity-value { min-width: 30px; color: #c9c4ff; text-align: right; font-variant-numeric: tabular-nums; }
+    .opacity-preview { margin-top: 6px; color: #ddd9f2; font-size: 11px; line-height: 1.3; transition: opacity .2s ease, color .2s ease; }
+    .range-letter-mask { position: absolute; z-index: 2; inset: 0 auto 0 0; width: var(--range-progress, 45%); overflow: hidden; pointer-events: none; }
+    .range-glint { position: absolute; z-index: 2; top: 50%; left: 0; width: 20px; height: 18px; color: #eeeaff; opacity: .9; pointer-events: none; transform: translateY(-50%); animation: range-glint-run 4.2s ease-in-out 1.2s infinite; }
+    .range-door { position: absolute; z-index: 3; top: 50%; left: var(--range-thumb-position, 45%); width: 6px; height: 18px; border-radius: 999px; background: linear-gradient(180deg, #f0edff, #8c7cff); box-shadow: 0 0 5px #a99dff, 0 0 12px #7968ff99; pointer-events: none; transform: translate(-50%, -50%); }
+    .range-answer-letter { display: grid; width: 100%; height: 100%; place-items: center; color: inherit; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: -.15px; text-shadow: 0 0 3px #fff, 0 0 7px #a99dffb8; animation: answer-letter-wiggle .7s ease-in-out infinite; }
+    .range-glint.word-event { width: 54px; }
+    .range-answer-letter.word-event { display: block; width: max-content; padding-top: 3px; font-size: 9px; letter-spacing: 1px; }
+    @keyframes range-glint-run { 0%, 18% { left: 0; opacity: 0; } 28% { opacity: .9; } 58% { left: calc(100% + 4px); opacity: .9; } 76%, 100% { left: calc(100% + 4px); opacity: 0; } }
+    @keyframes answer-letter-wiggle { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-1px) rotate(6deg); } }
     button { position: relative; width: 100%; margin-top: 13px; padding: 9px; border: 0; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #715fff, #4e8dff); box-shadow: 0 7px 18px #5d55da33; cursor: pointer; font: inherit; font-weight: 700; transition: transform .15s ease, filter .2s ease, background .2s ease, box-shadow .2s ease; }
     button:hover { filter: brightness(1.1); }
     button:active, button.pressed { transform: translateY(1px) scale(.985); color: #fff; background: linear-gradient(135deg, #604fd1, #3979df); box-shadow: 0 0 0 2px #8f83ff44, 0 4px 12px #5d55da55; }
     button.secondary { margin-top: 8px; color: #c9c4ff; background: #222139; border: 1px solid #393653; box-shadow: none; }
     button.secondary:active, button.secondary.pressed { color: #fff; background: #302d50; border-color: #7968ff; box-shadow: 0 0 0 2px #7968ff33, 0 4px 12px #5d55da44; }
+    #apply-shortcut, #apply-uninstall-shortcut { transition: transform .24s cubic-bezier(.22, .8, .25, 1), color .24s ease, background .24s ease, border-color .24s ease, box-shadow .24s ease, filter .24s ease; }
+    #apply-shortcut, #apply-uninstall-shortcut { --apply-button-start: #222139; --apply-button-end: #222139; background: linear-gradient(135deg, var(--apply-button-start), var(--apply-button-end)); transition: --apply-button-start .65s ease, --apply-button-end .65s ease, transform .24s cubic-bezier(.22, .8, .25, 1), color .24s ease, border-color .24s ease, box-shadow .24s ease, filter .24s ease; }
+    #apply-shortcut.success, #apply-uninstall-shortcut.success { --apply-button-start: #35c878; --apply-button-end: #19a968; background: linear-gradient(135deg, var(--apply-button-start), var(--apply-button-end)); }
+    #apply-shortcut:hover, #apply-uninstall-shortcut:hover { transform: translateY(-1px); box-shadow: 0 5px 14px #5d55da33; }
+    #apply-shortcut:active, #apply-uninstall-shortcut:active { transform: translateY(1px) scale(.982); transition-duration: .1s; }
+    #apply-shortcut.success, #apply-uninstall-shortcut.success { animation: apply-button-success .8s cubic-bezier(.22, .8, .25, 1); }
+    @keyframes apply-button-success { 0% { transform: scale(1); } 35% { transform: scale(1.025); box-shadow: 0 0 0 3px #57e39a33, 0 7px 18px #23bd7544; } 100% { transform: scale(1); } }
     button.success { color: #fff; background: linear-gradient(135deg, #35c878, #19a968); border-color: #57e39a; box-shadow: 0 0 0 2px #57e39a33, 0 7px 18px #23bd7544; }
+    button.success { transition: color .55s ease, background .55s ease, border-color .55s ease, box-shadow .55s ease, transform .55s ease; }
     #status { min-height: 15px; margin-top: 9px; color: #7ee2b8; text-align: center; font-size: 11px; }
     .api-usage { margin-top: 10px; color: #817d99; font-size: 10px; text-align: center; }
     .instruction-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; margin-bottom: 8px; }
@@ -218,7 +243,8 @@
       <div id="request-usage" class="api-usage" aria-live="polite">Запити сьогодні: 0 / 500 · залишилось: 500</div>
     </div>
     <label for="opacity" data-i18n="opacity">Прозорість тексту</label>
-    <div class="range-row"><input id="opacity" type="range" min="0.1" max="1" step="0.05"><span id="opacity-value">0.45</span></div>
+    <div class="range-row"><div class="range-shell"><input id="opacity" type="range" min="0.1" max="1" step="0.05"><span class="range-letter-mask" aria-hidden="true"><span class="range-glint"><span class="range-answer-letter">А</span></span></span><span class="range-door" aria-hidden="true"></span></div><span id="opacity-value">0.45</span></div>
+    <div id="opacity-preview" class="opacity-preview" data-i18n="opacityPreview">Приклад відповіді: Д, Б</div>
     <label for="answer-position" data-i18n="answerPosition">Місце відповіді</label>
     <div id="answer-position-switch" class="mode-switch position-switch" role="group" aria-label="Місце відповіді">
       <button class="mode-button position-button" type="button" data-position="bottom-right" data-i18n="bottomRight">Правий нижній</button>
