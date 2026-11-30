@@ -28,8 +28,8 @@ jobs:
             cp "manifest.${browser}.json" "$dir/manifest.json"
             cp "${common[@]}" "$dir/"
             (
-              cd dist
-              zip -qr "ExamPasser-${browser}.zip" "ExamPasser-${browser}"
+              cd "$dir"
+              zip -qr "../ExamPasser-${browser}.zip" .
             )
           done
           cp ExamPasser-Firefox-signed.xpi dist/ExamPasser-Firefox-signed.xpi
