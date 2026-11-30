@@ -421,6 +421,41 @@ function getShortcutFromEvent(event) {
 
 function normalizeOpacity(value) { const number = Number(value); if (!Number.isFinite(number)) return DEFAULT_OPACITY; return Math.min(1, Math.max(0.1, Math.round(number / 0.05) * 0.05)); }
 
+function updateOpacitySliderStyle() {
+  const min = Number(opacityInput.min) || 0.1;
+  const max = Number(opacityInput.max) || 1;
+  const value = Number(opacityInput.value);
+  const progress = Number.isFinite(value) ? ((value - min) / (max - min)) * 100 : 45;
+  const normalizedProgress = Math.min(100, Math.max(0, progress));
+  const progressValue = `${normalizedProgress}%`;
+  const thumbWidth = 6;
+  const rangeWidth = opacityInput.clientWidth || opacityShell.clientWidth;
+  const thumbPosition = thumbWidth / 2 + (normalizedProgress / 100) * Math.max(0, rangeWidth - thumbWidth);
+  opacityInput.style.setProperty("--range-progress", progressValue);
+  opacityShell.style.setProperty("--range-progress", progressValue);
+  opacityShell.style.setProperty("--range-thumb-position", `${thumbPosition}px`);
+}
+
+function setRandomAnswerLetter() {
+  const current = rangeAnswerLetter.textContent;
+  const language = languageInput.value === "en" ? "en" : languageInput.value === "ru" ? "ru" : DEFAULT_LANGUAGE;
+  const rareEasterEgg = rareEasterEggByLanguage[language];
+  const isRareEasterEgg = Boolean(rareEasterEgg) && Math.random() < 1 / 500;
+  rangeAnswerLetter.classList.toggle("word-event", isRareEasterEgg);
+  rangeGlint.classList.toggle("word-event", isRareEasterEgg);
+  if (isRareEasterEgg) {
+    rangeAnswerLetter.textContent = rareEasterEgg;
+    return;
+  }
+  const answerLabels = answerLabelsByLanguage[language] || answerLabelsByLanguage.uk;
+  const choices = answerLabels.filter((label) => label !== current);
+  rangeAnswerLetter.textContent = choices[Math.floor(Math.random() * choices.length)];
+}
+
+function updateOpacityPreview() {
+  opacityPreview.style.opacity = String(normalizeOpacity(opacityInput.value));
+}
+
 function activateEasterEgg() {
   revealSnowflake();
   easterNotice.classList.remove("active");
