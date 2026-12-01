@@ -31,29 +31,31 @@ ExamPasser робить скриншот поточної вкладки вру�
 
 ## Встановлення у Chrome або Opera GX
 
-Готові архіви можна завантажити зі сторінки [Releases](https://github.com/ashleygraveslover/ExamPasser/releases):
+Готові архіви можна завантажити зі сторінки [Releases](https://github.com/ShkibidiShprot/ExamPasser/releases):
 
 - `ExamPasser-Chrome.zip` — для Chrome;
 - `ExamPasser-Opera.zip` — для Opera GX.
 
-Для встановлення розпакованої версії:
+Щоб зібрати й встановити розпаковану версію:
 
 1. Завантаж або клонуй цей репозиторій.
-2. Скопіюй `manifest.chrome.json` у нову папку як `manifest.json` для Chrome або `manifest.opera.json` як `manifest.json` для Opera GX.
+2. Встанови [Node.js](https://nodejs.org/) 20+ і виконай `npm run build` (або `node scripts/build.mjs`). Це збере `dist/chrome/` і `dist/opera/`.
 3. Відкрий `chrome://extensions` у Chrome або `opera://extensions` в Opera GX.
 4. Увімкни **Developer mode**.
-5. Натисни **Load unpacked** і вибери підготовлену папку.
+5. Натисни **Load unpacked** і вибери `dist/chrome` (або `dist/opera`).
 6. Закріпи ExamPasser на панелі браузера.
 
 Не переміщуй і не видаляй вибрану папку.
 
 ## Встановлення у Firefox або Zen Browser
 
-Завантаж `File for quick download FireFox.xpi` зі сторінки [Releases](https://github.com/ashleygraveslover/ExamPasser/releases). Файл уже підписаний Mozilla і встановлюється без повторної перевірки. `ExamPasser-Firefox.zip` призначений для розроблення.
+Завантаж `FireFox_signed.xpi` зі сторінки [Releases](https://github.com/ShkibidiShprot/ExamPasser/releases). Файл уже підписаний Mozilla і встановлюється без повторної перевірки.
 
 1. Відкрий `about:addons`.
 2. Натисни шестерню → **Install Add-on From File**.
-3. Вибери `File for quick download FireFox.xpi`.
+3. Вибери `FireFox_signed.xpi`.
+
+Щоб завантажити поточну збірку для розроблення, виконай `npm run build`, відкрий `about:debugging#/runtime/this-firefox`, натисни **Load Temporary Add-on** і вибери `dist/firefox/manifest.json`.
 
 ## Керування
 
@@ -67,17 +69,26 @@ ExamPasser робить скриншот поточної вкладки вру�
 
 ## Структура проєкту
 
-- `manifest.json` — основний manifest для Chrome.
-- `manifest.chrome.json` — manifest для Chrome.
-- `manifest.opera.json` — manifest для Opera/Opera GX.
-- `manifest.firefox.json` — manifest для Firefox/Zen Browser.
-- `_locales/` — англійські, українські та російські рядки для власних сторінок браузера (опис розширення й назви гарячих клавіш); мова відповідає мові інтерфейсу браузера.
-- `background.js` — фонова логіка, скриншоти, розклад і запити до Gemini.
-- `content.js` — ізольований оверлей відповіді.
-- `popup.html` — інтерфейс налаштувань.
-- `popup.js` — логіка налаштувань, локалізація та збереження даних.
-- `icon.svg` і `icon-*.png` — іконки розширення.
-- `ExamPasser-Firefox-signed.xpi` — підписаний пакет Firefox для швидкого встановлення.
+- `src/` — спільний код розширення для всіх браузерів.
+  - `background.js` — фонова логіка, скриншоти, розклад і запити до Gemini.
+  - `content.js` — ізольований оверлей відповіді.
+  - `popup.html` / `popup.js` — інтерфейс налаштувань і логіка.
+  - `_locales/` — англійські, українські та російські рядки для власних сторінок браузера (опис розширення й назви гарячих клавіш); мова відповідає мові інтерфейсу браузера.
+  - `icons/` — іконки розширення.
+- `browsers/` — окрема папка для кожного браузера зі своїм `manifest.json` (і можливими специфічними файлами): `chrome/`, `opera/`, `firefox/` (також для Zen Browser).
+- `scripts/build.mjs` — збирає `dist/<браузер>/` із `src/` і manifest браузера та перевіряє результат.
+- `tests/` — автоматичні перевірки (`npm test`).
+- `packages/FireFox_signed.xpi` — підписаний Mozilla пакет Firefox, що додається до релізів.
+- `dist/` — результат збірки (ігнорується git).
+- `.github/workflows/` — CI (тести + збірка) і пакування релізів.
+
+## Розроблення
+
+```bash
+npm install     # встановити dev-залежності (jsdom для тестів)
+npm test        # запустити перевірки background, popup і локалізації
+npm run build   # зібрати dist/chrome, dist/opera, dist/firefox
+```
 
 ## Історія змін
 
