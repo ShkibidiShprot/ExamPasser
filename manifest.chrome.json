@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
+  "default_locale": "en",
   "name": "ExamPasser",
   "version": "1.0.4",
-  "description": "Analyze the visible area of the current tab with Gemini.",
+  "description": "__MSG_extDescription__",
   "permissions": ["activeTab", "storage", "scripting", "alarms"],
   "host_permissions": ["<all_urls>", "https://generativelanguage.googleapis.com/*"],
   "background": { "service_worker": "background.js", "type": "module" },
@@ -13,9 +14,9 @@
   },
   "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
   "commands": {
-    "analyze-screen": { "suggested_key": { "default": "Alt+Q" }, "description": "Анализировать область экрана" },
-    "analyze-screen-safe": { "suggested_key": { "default": "Alt+Shift+Q" }, "description": "Анализировать область экрана (альтернативная клавиша)" },
-    "uninstall-extension": { "suggested_key": { "default": "Alt+Shift+K" }, "description": "Удалить ExamPasser" }
+    "analyze-screen": { "suggested_key": { "default": "Alt+Q" }, "description": "__MSG_cmdAnalyzeScreen__" },
+    "analyze-screen-safe": { "suggested_key": { "default": "Alt+Shift+Q" }, "description": "__MSG_cmdAnalyzeScreenAlt__" },
+    "uninstall-extension": { "suggested_key": { "default": "Alt+Shift+K" }, "description": "__MSG_cmdUninstall__" }
   },
   "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }]
 }

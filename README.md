@@ -73,6 +73,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the project history.
 - `manifest.json` — Chrome manifest.
 - `manifest.opera.json` — Opera manifest.
 - `manifest.firefox.json` — Firefox/Zen Browser manifest.
+- `_locales/` — English, Ukrainian, and Russian strings for the browser-native pages (extension description and shortcut names); the language follows the browser UI language.
 - `background.js` — background logic, screenshots, scheduling, and Gemini requests.
 - `content.js` — isolated answer overlay.
 - `popup.html` — settings UI.

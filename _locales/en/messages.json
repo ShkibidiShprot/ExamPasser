@@ -1,0 +1,18 @@
+{
+  "extDescription": {
+    "message": "Analyze the visible area of the current tab with Gemini.",
+    "description": "Extension description shown on the browser's extensions page."
+  },
+  "cmdAnalyzeScreen": {
+    "message": "Analyze the screen area",
+    "description": "Shortcut description for the main analyze command."
+  },
+  "cmdAnalyzeScreenAlt": {
+    "message": "Analyze the screen area (alternative shortcut)",
+    "description": "Shortcut description for the alternative analyze command."
+  },
+  "cmdUninstall": {
+    "message": "Uninstall ExamPasser",
+    "description": "Shortcut description for the self-uninstall command."
+  }
+}

@@ -71,6 +71,7 @@ ExamPasser робить скриншот поточної вкладки вру�
 - `manifest.chrome.json` — manifest для Chrome.
 - `manifest.opera.json` — manifest для Opera/Opera GX.
 - `manifest.firefox.json` — manifest для Firefox/Zen Browser.
+- `_locales/` — англійські, українські та російські рядки для власних сторінок браузера (опис розширення й назви гарячих клавіш); мова відповідає мові інтерфейсу браузера.
 - `background.js` — фонова логіка, скриншоти, розклад і запити до Gemini.
 - `content.js` — ізольований оверлей відповіді.
 - `popup.html` — інтерфейс налаштувань.
