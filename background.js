@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const commandName = message.commandName === "uninstall-extension" ? "uninstall-extension" : "analyze-screen";
   updateCommandShortcut(message.shortcut, commandName)
     .then(() => sendResponse({ ok: true, shortcut: message.shortcut }))
-    .catch((error) => sendResponse({ ok: false, error: error?.message || "Не удалось изменить shortcut" }));
+    .catch((error) => sendResponse({ ok: false, code: error?.code || "update-failed", error: error?.message || "Не удалось изменить shortcut" }));
   return true;
 });
 
@@ -538,10 +538,15 @@ function getPacificDateKey(date = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function updateCommandShortcut(shortcut, commandName = "analyze-screen") {
+async function updateCommandShortcut(shortcut, commandName = "analyze-screen") {
   const commandsApi = globalThis.browser?.commands ?? chrome.commands;
   if (typeof commandsApi?.update !== "function") {
-    throw new Error("Zen не поддерживает программную настройку shortcut");
+    // commands.update() is Firefox-only. Chrome, Opera, Edge, Brave and some
+    // Firefox forks (e.g. Zen) let users rebind shortcuts only in the browser's
+    // own settings, so report a coded error and let the popup offer that page.
+    const error = new Error("This browser does not support programmatic shortcut configuration");
+    error.code = "shortcuts-unsupported";
+    throw error;
   }
   const details = { name: commandName, shortcut };
   if (commandsApi.update.length < 2) return Promise.resolve(commandsApi.update(details));

@@ -59,7 +59,8 @@ For a ready-made package, download `FireFox_signed.xpi` from the [Releases](http
 - Default command: `Alt+Q`.
 - Alternative command: `Alt+Shift+Q`.
 - Self-uninstall command: `Alt+Shift+K` without an additional confirmation.
-- Custom shortcuts can be configured from the extension menu or browser settings.
+- In Firefox, custom shortcuts can be applied right from the extension popup.
+- Chrome, Opera, and other Chromium browsers do not allow extensions to rebind shortcuts programmatically. Use the **Open settings** button in the popup, or open `chrome://extensions/shortcuts` (`opera://extensions/shortcuts` in Opera) and assign the key for ExamPasser there.
 - Manual mode starts an analysis with a hotkey.
 - Automatic mode starts analyses at the selected interval.
 
