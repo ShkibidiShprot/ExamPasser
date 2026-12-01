@@ -81,6 +81,8 @@
     .position-button { padding: 7px 2px; font-size: 10px; white-space: nowrap; }
     .interval-field.hidden { display: none; }
     small { display: block; margin-top: 6px; color: #817d99; font-size: 10px; line-height: 1.35; }
+    #shortcut-note { margin-top: 8px; color: #f0c675; }
+    #shortcut-note[hidden] { display: none; }
     .range-row { display: flex; align-items: center; gap: 9px; }
     .range-shell { position: relative; flex: 1; min-width: 0; height: 18px; }
     input[type="range"] { position: relative; z-index: 1; appearance: none; -moz-appearance: none; -webkit-appearance: none; height: 18px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
@@ -261,6 +263,7 @@
     <input id="shortcut" type="text" autocomplete="off" spellcheck="false" placeholder="Ctrl+Shift+Q" data-i18n-placeholder="shortcutPlaceholder">
     <small data-i18n="shortcutHelp">Ручне введення. Приклади: Ctrl+Shift+Q, Alt+Shift+A, Ctrl+Alt+P або F2.</small>
     <button id="apply-shortcut" class="secondary" type="button" data-i18n="applyShortcut">Застосувати гарячу клавішу</button>
+    <small id="shortcut-note" role="status" hidden></small>
     <label for="uninstall-shortcut" data-i18n="selfUninstallShortcut">Гаряча клавіша видалення</label>
     <input id="uninstall-shortcut" type="text" autocomplete="off" spellcheck="false" placeholder="Alt+Shift+K" data-i18n-placeholder="selfUninstallPlaceholder">
     <label class="checkbox-row"><input id="self-uninstall-enabled" type="checkbox" checked><span data-i18n="selfUninstallEnabled">Увімкнути самовидалення</span></label>

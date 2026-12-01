@@ -49,6 +49,9 @@ Object.assign(TRANSLATIONS.en, { captureArea: "Screenshot area", fullViewport: "
 Object.assign(TRANSLATIONS.uk, { answerPosition: "Місце відповіді", bottomRight: "Правий нижній кут", bottomLeft: "Лівий нижній кут" });
 Object.assign(TRANSLATIONS.ru, { answerPosition: "Место ответа", bottomRight: "Правый нижний угол", bottomLeft: "Левый нижний угол" });
 Object.assign(TRANSLATIONS.en, { answerPosition: "Answer position", bottomRight: "Bottom-right corner", bottomLeft: "Bottom-left corner" });
+Object.assign(TRANSLATIONS.uk, { shortcutUnsupportedGecko: "Firefox і Zen не дозволяють розширенню змінювати клавіші. Змініть її вручну: about:addons → ⚙ → Керування сполученнями клавіш.", shortcutUnsupportedChromium: "Цей браузер не підтримує програмну зміну клавіш. Змініть її на сторінці chrome://extensions/shortcuts.", shortcutInvalid: "Браузер відхилив цю комбінацію. Спробуйте іншу.", shortcutReloadNeeded: "Розширення не відповідає. Перезавантажте його на сторінці керування розширеннями і спробуйте ще раз.", shortcutCopied: "Комбінацію скопійовано — вставте її в налаштуваннях браузера." });
+Object.assign(TRANSLATIONS.ru, { shortcutUnsupportedGecko: "Firefox и Zen не позволяют расширению менять клавиши. Смени её вручную: about:addons → ⚙ → Управление сочетаниями клавиш.", shortcutUnsupportedChromium: "Этот браузер не поддерживает программную смену клавиш. Смени её на странице chrome://extensions/shortcuts.", shortcutInvalid: "Браузер отклонил эту комбинацию. Попробуй другую.", shortcutReloadNeeded: "Расширение не отвечает. Перезагрузи его на странице управления расширениями и попробуй снова.", shortcutCopied: "Комбинация скопирована — вставь её в настройках браузера." });
+Object.assign(TRANSLATIONS.en, { shortcutUnsupportedGecko: "Firefox and Zen do not let an extension change its shortcuts. Change it manually: about:addons → ⚙ → Manage Extension Shortcuts.", shortcutUnsupportedChromium: "This browser does not support programmatic shortcut changes. Change it at chrome://extensions/shortcuts.", shortcutInvalid: "The browser rejected this combination. Try another one.", shortcutReloadNeeded: "The extension is not responding. Reload it on the extension management page and try again.", shortcutCopied: "Combination copied — paste it into the browser settings." });
 const apiKeyInput = document.getElementById("api-key");
 const hideApiKeyInput = document.getElementById("hide-api-key");
 const apiHelpToggle = document.getElementById("api-help-toggle");
@@ -87,6 +90,7 @@ const answerPositionSwitch = document.getElementById("answer-position-switch");
 const positionButtons = [...document.querySelectorAll(".position-button")];
 const shortcutInput = document.getElementById("shortcut");
 const applyShortcutButton = document.getElementById("apply-shortcut");
+const shortcutNote = document.getElementById("shortcut-note");
 const selfUninstallEnabledInput = document.getElementById("self-uninstall-enabled");
 const uninstallShortcutInput = document.getElementById("uninstall-shortcut");
 const applyUninstallShortcutButton = document.getElementById("apply-uninstall-shortcut");
@@ -101,7 +105,8 @@ const snowflakeTrigger = document.getElementById("snowflake-trigger");
 const winterVibeRow = document.getElementById("winter-vibe-row");
 const winterVibeInput = document.getElementById("winter-vibe");
 const snowLayer = document.getElementById("snow-layer");
-const commandsApi = globalThis.browser?.commands ?? chrome.commands;
+const commandsApi = globalThis.browser?.commands ?? globalThis.chrome?.commands;
+const supportsProgrammaticShortcuts = typeof commandsApi?.update === "function";
 let isCapturingShortcut = false;
 let snowflakeRevealed = false;
 let instructionCollapsed = false;
@@ -113,7 +118,7 @@ let settingsSaveTimer = 0;
 
 applyLanguage(DEFAULT_LANGUAGE);
 void loadSettings();
-void loadShortcut();
+void loadShortcut().then(() => renderShortcutNote());
 void loadRequestUsage();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -260,12 +265,62 @@ document.addEventListener("keydown", (event) => {
 async function applyShortcut(value, commandName = "analyze-screen", button = applyShortcutButton) {
   const shortcut = normalizeShortcut(value);
   if (!shortcut) { status.textContent = t("shortcutFormat"); return; }
+  const targetInput = commandName === "uninstall-extension" ? uninstallShortcutInput : shortcutInput;
+  if (!supportsProgrammaticShortcuts) {
+    await showManualShortcutRoute(shortcut, targetInput);
+    return;
+  }
   try {
     const result = await chrome.runtime.sendMessage({ type: "update-shortcut", commandName, shortcut });
+    if (result?.code === "shortcut-unsupported") { await showManualShortcutRoute(shortcut, targetInput); return; }
     if (!result?.ok) throw new Error(result?.error || t("shortcutFormat"));
-    const targetInput = commandName === "uninstall-extension" ? uninstallShortcutInput : shortcutInput;
-    targetInput.value = shortcut; showButtonSuccess(button); status.textContent = t("shortcutApplied");
-  } catch (error) { console.error("ExamPasser shortcut update failed:", error); status.textContent = error?.message || t("shortcutFormat"); }
+    targetInput.value = shortcut; renderShortcutNote(); showButtonSuccess(button); status.textContent = t("shortcutApplied");
+  } catch (error) {
+    console.error("ExamPasser shortcut update failed:", error);
+    status.textContent = describeShortcutError(error);
+  }
+}
+
+function describeShortcutError(error) {
+  const message = String(error?.message ?? "");
+  if (/establish connection|receiving end|message port closed/i.test(message)) return t("shortcutReloadNeeded");
+  if (/invalid|not a valid|already in use|duplicate|conflict/i.test(message)) return t("shortcutInvalid");
+  return message || t("shortcutFormat");
+}
+
+async function showManualShortcutRoute(shortcut, targetInput) {
+  // The browser refuses programmatic updates, so keep the requested combination
+  // selected for copying and point the user to the native shortcut settings.
+  targetInput.value = shortcut;
+  targetInput.focus();
+  targetInput.select();
+  renderShortcutNote();
+  const instructions = shortcutUnsupportedMessage();
+  status.textContent = instructions;
+  try {
+    await navigator.clipboard.writeText(shortcut);
+    status.textContent = `${instructions} ${t("shortcutCopied")}`;
+  } catch {
+    // Copying is a convenience only; the instructions above are enough on their own.
+  }
+}
+
+function detectBrowserFamily() {
+  // Firefox and Zen expose the `browser` namespace (and getBrowserInfo) globally.
+  if (globalThis.browser?.runtime?.getBrowserInfo) return "gecko";
+  const userAgent = globalThis.navigator?.userAgent ?? "";
+  return /Firefox\/|Zen\//i.test(userAgent) ? "gecko" : "chromium";
+}
+
+function shortcutUnsupportedMessage() {
+  return t(detectBrowserFamily() === "gecko" ? "shortcutUnsupportedGecko" : "shortcutUnsupportedChromium");
+}
+
+function renderShortcutNote() {
+  if (!shortcutNote) return;
+  if (supportsProgrammaticShortcuts) { shortcutNote.hidden = true; shortcutNote.textContent = ""; return; }
+  shortcutNote.textContent = shortcutUnsupportedMessage();
+  shortcutNote.hidden = false;
 }
 
 async function loadSettings() {
@@ -309,8 +364,14 @@ function getPacificDateKey(date = new Date()) {
 }
 
 async function loadShortcut() {
-  try { const commands = await commandsApi.getAll(); const command = commands.find(({ name }) => name === "analyze-screen"); const uninstallCommand = commands.find(({ name }) => name === "uninstall-extension"); shortcutInput.value = command?.shortcut || t("notAssigned"); uninstallShortcutInput.value = uninstallCommand?.shortcut || "Alt+Shift+K"; }
-  catch { shortcutInput.value = "Alt+Q"; }
+  try {
+    const commands = await commandsApi.getAll();
+    const command = commands.find(({ name }) => name === "analyze-screen");
+    const uninstallCommand = commands.find(({ name }) => name === "uninstall-extension");
+    // Unassigned commands stay empty so the localized placeholder shows the example.
+    shortcutInput.value = command?.shortcut || "";
+    uninstallShortcutInput.value = uninstallCommand?.shortcut || "";
+  } catch { shortcutInput.value = "Alt+Q"; }
 }
 
 function applyLanguage(language) {
@@ -323,6 +384,7 @@ function applyLanguage(language) {
   updateInstructionLabelText();
   updateInstructionToggleText();
   updateCaptureScopePicker();
+  renderShortcutNote();
   setRandomAnswerLetter();
 }
 

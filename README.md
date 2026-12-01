@@ -59,7 +59,8 @@ For a ready-made package, download `FireFox_signed.xpi` from the [Releases](http
 - Default command: `Alt+Q`.
 - Alternative command: `Alt+Shift+Q`.
 - Self-uninstall command: `Alt+Shift+K` without an additional confirmation.
-- Custom shortcuts can be configured from the extension menu or browser settings.
+- In Chrome and Opera a shortcut can be applied right from the extension popup; `chrome://extensions/shortcuts` works as well.
+- Firefox and Zen do not let an extension change its shortcuts programmatically, so the combination is set in `about:addons` → gear menu → **Manage Extension Shortcuts**.
 - Manual mode starts an analysis with a hotkey.
 - Automatic mode starts analyses at the selected interval.
 

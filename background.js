@@ -46,7 +46,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const commandName = message.commandName === "uninstall-extension" ? "uninstall-extension" : "analyze-screen";
   updateCommandShortcut(message.shortcut, commandName)
     .then(() => sendResponse({ ok: true, shortcut: message.shortcut }))
-    .catch((error) => sendResponse({ ok: false, error: error?.message || "Не удалось изменить shortcut" }));
+    .catch((error) => sendResponse({
+      ok: false,
+      code: error?.code === "shortcut-unsupported" ? "shortcut-unsupported" : "shortcut-error",
+      browserFamily: error?.browserFamily ?? detectBrowserFamily(),
+      error: error?.message || "Shortcut update failed"
+    }));
   return true;
 });
 
@@ -538,16 +543,36 @@ function getPacificDateKey(date = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function updateCommandShortcut(shortcut, commandName = "analyze-screen") {
-  const commandsApi = globalThis.browser?.commands ?? chrome.commands;
+function getCommandsApi() {
+  return globalThis.browser?.commands ?? globalThis.chrome?.commands;
+}
+
+function detectBrowserFamily() {
+  // Firefox and Zen expose the `browser` namespace (and getBrowserInfo) globally.
+  if (globalThis.browser?.runtime?.getBrowserInfo) return "gecko";
+  const userAgent = globalThis.navigator?.userAgent ?? "";
+  return /Firefox\/|Zen\//i.test(userAgent) ? "gecko" : "chromium";
+}
+
+async function updateCommandShortcut(shortcut, commandName = "analyze-screen") {
+  const commandsApi = getCommandsApi();
   if (typeof commandsApi?.update !== "function") {
-    throw new Error("Zen не поддерживает программную настройку shortcut");
+    // Firefox and Zen only expose commands.getAll/onCommand, so the shortcut
+    // has to be changed by the user in the browser's own settings. The popup
+    // turns this code into localized, browser-specific instructions.
+    const error = new Error("Programmatic shortcut updates are not supported by this browser");
+    error.code = "shortcut-unsupported";
+    error.browserFamily = detectBrowserFamily();
+    throw error;
   }
   const details = { name: commandName, shortcut };
-  if (commandsApi.update.length < 2) return Promise.resolve(commandsApi.update(details));
-  return new Promise((resolve, reject) => {
+  if (commandsApi.update.length < 2) {
+    await commandsApi.update(details);
+    return;
+  }
+  await new Promise((resolve, reject) => {
     commandsApi.update(details, () => {
-      const runtimeError = chrome.runtime?.lastError;
+      const runtimeError = globalThis.chrome?.runtime?.lastError;
       if (runtimeError) reject(new Error(runtimeError.message));
       else resolve();
     });
