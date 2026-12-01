@@ -1,4 +1,4 @@
-name: Build browser packages
+name: Release packages
 
 on:
   workflow_dispatch:
@@ -21,31 +21,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build browser archives
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build browser packages
         shell: bash
         run: |
           set -euo pipefail
-          common=(background.js content.js popup.html popup.js icon.svg icon-16.png icon-32.png icon-48.png icon-128.png)
-
+          node scripts/build.mjs
+          mkdir -p dist/packages
           for browser in chrome opera firefox; do
-            dir="dist/ExamPasser-${browser}"
-            mkdir -p "$dir"
-            cp "manifest.${browser}.json" "$dir/manifest.json"
-            cp "${common[@]}" "$dir/"
-            (
-              cd "$dir"
-              zip -qr "../ExamPasser-${browser}.zip" .
-            )
+            case "$browser" in
+              chrome) label="Chrome" ;;
+              opera) label="Opera" ;;
+              firefox) label="Firefox" ;;
+            esac
+            (cd "dist/$browser" && zip -qr "../packages/ExamPasser-${label}.zip" .)
           done
-          cp ExamPasser-Firefox-signed.xpi dist/ExamPasser-Firefox-signed.xpi
+          cp packages/FireFox_signed.xpi dist/packages/FireFox_signed.xpi
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ExamPasser-browser-packages
-          path: |
-            dist/*.zip
-            dist/ExamPasser-Firefox-signed.xpi
+          path: dist/packages/*
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
@@ -55,6 +56,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           generate_release_notes: false
           overwrite_files: true
-          files: |
-            dist/*.zip
-            dist/ExamPasser-Firefox-signed.xpi
+          files: dist/packages/*

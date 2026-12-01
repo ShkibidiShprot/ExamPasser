@@ -1,3 +1,11 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Local scratch
 /.json
 /outputs/
 /work/

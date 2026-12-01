@@ -1,25 +1,18 @@
 {
   "manifest_version": 3,
   "default_locale": "en",
-  "name": "ExamPasser Experiments",
+  "name": "ExamPasser",
   "version": "1.0.4",
   "description": "__MSG_extDescription__",
   "permissions": ["activeTab", "storage", "scripting", "alarms"],
   "host_permissions": ["<all_urls>", "https://generativelanguage.googleapis.com/*"],
-  "background": { "scripts": ["background.js"] },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "quickpeek-ai@local",
-      "strict_min_version": "128.0",
-      "data_collection_permissions": { "required": ["websiteContent"] }
-    }
-  },
+  "background": { "service_worker": "background.js", "type": "module" },
   "action": {
-    "default_title": "ExamPasser Experiments",
-    "default_icon": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png" },
+    "default_title": "ExamPasser",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" },
     "default_popup": "popup.html"
   },
-  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "commands": {
     "analyze-screen": { "suggested_key": { "default": "Alt+Q" }, "description": "__MSG_cmdAnalyzeScreen__" },
     "analyze-screen-safe": { "suggested_key": { "default": "Alt+Shift+Q" }, "description": "__MSG_cmdAnalyzeScreenAlt__" },
