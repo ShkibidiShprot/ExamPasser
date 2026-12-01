@@ -34,6 +34,9 @@ Object.assign(TRANSLATIONS.en, { apiKeyPlaceholder: "Enter your API key here..."
 Object.assign(TRANSLATIONS.uk, { selfUninstallEnabled: "Увімкнути самовидалення", selfUninstallShortcut: "Гаряча клавіша видалення", selfUninstallPlaceholder: "Alt+Shift+K", selfUninstallHelp: "Після натискання розширення видалиться без підтвердження.", applyUninstallShortcut: "Застосувати клавішу видалення" });
 Object.assign(TRANSLATIONS.ru, { selfUninstallEnabled: "Включить самоудаление", selfUninstallShortcut: "Горячая клавиша удаления", selfUninstallPlaceholder: "Alt+Shift+K", selfUninstallHelp: "После нажатия расширение удалится без подтверждения.", applyUninstallShortcut: "Применить клавишу удаления" });
 Object.assign(TRANSLATIONS.en, { selfUninstallEnabled: "Enable self-uninstall", selfUninstallShortcut: "Uninstall shortcut", selfUninstallPlaceholder: "Alt+Shift+K", selfUninstallHelp: "Pressing it will uninstall the extension without confirmation.", applyUninstallShortcut: "Apply uninstall shortcut" });
+Object.assign(TRANSLATIONS.uk, { shortcutBrowserManaged: "Цей браузер не дозволяє розширенню змінювати гарячі клавіші. Призначте клавішу для ExamPasser на сторінці {settings}." });
+Object.assign(TRANSLATIONS.ru, { shortcutBrowserManaged: "Этот браузер не позволяет расширению менять горячие клавиши. Назначьте клавишу для ExamPasser на странице {settings}." });
+Object.assign(TRANSLATIONS.en, { shortcutBrowserManaged: "This browser doesn't let the extension change hotkeys. Assign the key for ExamPasser at {settings}." });
 Object.assign(TRANSLATIONS.uk, { restoreDefaultInstruction: "Вставити стандартну інструкцію", hideInstruction: "Сховати інструкцію", showInstruction: "Показати інструкцію" });
 Object.assign(TRANSLATIONS.ru, { restoreDefaultInstruction: "Вставить стандартную инструкцию", hideInstruction: "Скрыть инструкцию", showInstruction: "Показать инструкцию" });
 Object.assign(TRANSLATIONS.en, { restoreDefaultInstruction: "Insert default instruction", hideInstruction: "Hide instruction", showInstruction: "Show instruction" });
@@ -102,6 +105,8 @@ const winterVibeRow = document.getElementById("winter-vibe-row");
 const winterVibeInput = document.getElementById("winter-vibe");
 const snowLayer = document.getElementById("snow-layer");
 const commandsApi = globalThis.browser?.commands ?? chrome.commands;
+const supportsShortcutUpdate = typeof commandsApi?.update === "function";
+const shortcutHelpText = document.querySelector('small[data-i18n="shortcutHelp"]');
 let isCapturingShortcut = false;
 let snowflakeRevealed = false;
 let instructionCollapsed = false;
@@ -258,14 +263,43 @@ document.addEventListener("keydown", (event) => {
 }, true);
 
 async function applyShortcut(value, commandName = "analyze-screen", button = applyShortcutButton) {
+  if (!supportsShortcutUpdate) { openShortcutSettings(); return; }
   const shortcut = normalizeShortcut(value);
   if (!shortcut) { status.textContent = t("shortcutFormat"); return; }
   try {
     const result = await chrome.runtime.sendMessage({ type: "update-shortcut", commandName, shortcut });
+    if (!result?.ok && result?.code === "shortcuts-unsupported") { openShortcutSettings(); return; }
     if (!result?.ok) throw new Error(result?.error || t("shortcutFormat"));
     const targetInput = commandName === "uninstall-extension" ? uninstallShortcutInput : shortcutInput;
     targetInput.value = shortcut; showButtonSuccess(button); status.textContent = t("shortcutApplied");
   } catch (error) { console.error("ExamPasser shortcut update failed:", error); status.textContent = error?.message || t("shortcutFormat"); }
+}
+
+function getShortcutSettingsUrl() {
+  if (typeof globalThis.browser?.runtime?.getBrowserInfo === "function") return "about:addons";
+  const userAgent = navigator.userAgent;
+  if (/\bOPR\//.test(userAgent)) return "opera://extensions/shortcuts";
+  if (/\bEdg\//.test(userAgent)) return "edge://extensions/shortcuts";
+  if (navigator.brave) return "brave://extensions/shortcuts";
+  return "chrome://extensions/shortcuts";
+}
+
+function getShortcutFallbackText() {
+  const settingsUrl = getShortcutSettingsUrl();
+  if (settingsUrl === "about:addons") return t("shortcutFallback");
+  return t("shortcutBrowserManaged").replace("{settings}", settingsUrl);
+}
+
+function openShortcutSettings() {
+  status.textContent = getShortcutFallbackText();
+  void chrome.tabs.create({ url: getShortcutSettingsUrl() });
+}
+
+function updateShortcutSupportUI() {
+  if (supportsShortcutUpdate) return;
+  if (shortcutHelpText) shortcutHelpText.textContent = getShortcutFallbackText();
+  applyShortcutButton.textContent = t("shortcutSettings");
+  applyUninstallShortcutButton.textContent = t("shortcutSettings");
 }
 
 async function loadSettings() {
@@ -323,6 +357,7 @@ function applyLanguage(language) {
   updateInstructionLabelText();
   updateInstructionToggleText();
   updateCaptureScopePicker();
+  updateShortcutSupportUI();
   setRandomAnswerLetter();
 }
 
