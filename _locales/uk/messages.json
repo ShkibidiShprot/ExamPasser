@@ -1,0 +1,18 @@
+{
+  "extDescription": {
+    "message": "Аналіз видимої області поточної вкладки за допомогою Gemini.",
+    "description": "Extension description shown on the browser's extensions page."
+  },
+  "cmdAnalyzeScreen": {
+    "message": "Аналізувати область екрана",
+    "description": "Shortcut description for the main analyze command."
+  },
+  "cmdAnalyzeScreenAlt": {
+    "message": "Аналізувати область екрана (альтернативна клавіша)",
+    "description": "Shortcut description for the alternative analyze command."
+  },
+  "cmdUninstall": {
+    "message": "Видалити ExamPasser",
+    "description": "Shortcut description for the self-uninstall command."
+  }
+}

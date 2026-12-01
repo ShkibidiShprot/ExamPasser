@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const commandName = message.commandName === "uninstall-extension" ? "uninstall-extension" : "analyze-screen";
   updateCommandShortcut(message.shortcut, commandName)
     .then(() => sendResponse({ ok: true, shortcut: message.shortcut }))
-    .catch((error) => sendResponse({ ok: false, code: error?.code || "update-failed", error: error?.message || "Не удалось изменить shortcut" }));
+    .catch((error) => sendResponse({ ok: false, code: error?.code || "update-failed", error: error?.message || "Failed to update shortcut" }));
   return true;
 });
 
